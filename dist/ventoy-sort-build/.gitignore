@@ -17,3 +17,8 @@
 !/_qemu
 /_qemu/*
 !/_qemu/*.sh
+!/gui-abi
+/gui-abi/*
+!/gui-abi/*.sh
+!/gui-abi/*.py
+!/gui-abi/*.md

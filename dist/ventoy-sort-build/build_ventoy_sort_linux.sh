@@ -38,19 +38,17 @@
 #      GRUB_TARBALL    source grub-2.04.tar.xz            (def. <ce dossier>/grub-2.04.tar.xz, sinon téléchargée)
 #      JOBS            parallélisme make                  (def. nproc)
 #      KEEP=1          conserve les arbres de build       (défaut : tout refaire de zéro)
-#      GUI_REBUILD=1   compile la GUI Qt native, vérifie l'ABI GLIBC+Qt, puis
-#                      remplace x86_64 si ses symboles restent compatibles
-#                      (défaut : 0 — les binaires GUI officiels sont conservés)
+#      GUI_REBUILD=1   reconstruit la GUI Qt x86_64 dans un chroot CentOS 7
+#                      épinglé (ABI max GLIBC_2.14, NEEDED de l'officiel) et la
+#                      place dans le paquet ; GUI_REBUILD=0 conserve les
+#                      binaires officiels (défaut : 1)
 #
 #  Prérequis WSL : gcc, gcc-aarch64-linux-gnu (cross arm64), make, python3,
 #                  autoconf/automake, openssl, sbsigntool, mtools (mcopy/mdir),
-#                  xz, gzip, tar, curl, coreutils.
-#  GUI_REBUILD=1 ajoute : qtbase5-dev, qtbase5-dev-tools, qt5-qmake, readelf,
-#                         binutils (nm/strings pour les audits de symboles).
-#
-#  GUI_REBUILD=1 demande en plus une toolchain Qt5 : qtbase5-dev,
-#  qtbase5-dev-tools et qt5-qmake (5.15 suffit). Sans elle l'étape échoue
-#  explicitement plutot que de livrer silencieusement la GUI officielle.
+#                  xz, gzip, tar, curl, coreutils, readelf.
+#  GUI_REBUILD=1 ajoute : unshare + chroot (Linux/WSL2) et un accès réseau au
+#                  premier lancement (couche Docker centos:7, vault.centos.org).
+#                  Ni démon Docker ni root : voir gui-abi/README.md.
 #  Aucun prérequis Windows n'est nécessaire (pas d'MSBuild).
 # =====================================================================================
 set -Eeuo pipefail
@@ -72,7 +70,7 @@ SCRIPT_PATH=$(readlink -f "${BASH_SOURCE[0]}")
 B=$(dirname "$SCRIPT_PATH")                 # .../ventoy/dist/ventoy-sort-build
 REPO=$(cd -- "$B/../.." && pwd)             # .../ventoy
 
-BASE_LINUX=${BASE_LINUX:-/mnt/d/Codex/dist/_dl/ventoy-1.1.19-linux.tar.gz}
+BASE_LINUX=${BASE_LINUX:-$REPO/_dl/ventoy-1.1.19-linux.tar.gz}
 BASE_LINUX_URL=${BASE_LINUX_URL:-https://github.com/ventoy/Ventoy/releases/download/v1.1.19/ventoy-1.1.19-linux.tar.gz}
 BASE_LINUX_PIN=${BASE_LINUX_PIN:-7eaa775fc5ecaef75ee81b5f0e98c976560db8e1d4032190ea8d70144da1e4a9}
 GRUB_TARBALL=${GRUB_TARBALL:-$B/grub-2.04.tar.xz}
@@ -829,107 +827,58 @@ step_stage_package() {
 }
 
 # -------------------------------------------------------------------------------------
-# why GUI_REBUILD — reconstruction de la GUI Qt (étape 5b, opt-in)
+# reconstruction de la GUI Qt (étape 5b) — chaîne épinglée, ABI officielle
 # -------------------------------------------------------------------------------------
 # why Le paquet reprend par défaut TOUT le runtime de l'archive officielle, GUI
-# comprise (commentaire d'en-tête du script). Or les interfaces amont sont
-# dimensionnées pour une version de 6 caractères (« 1.0.53 ») : à 20 pt, celle
-# du fork en a compté 18 (« 1.1.20-ventoy-sort »), au-delà du cadre. Les sources
-# ont été corrigées (fenêtre élargie, largeur du libellé revue, et pour Qt une
-# taille de police calculée à l'exécution) — voir dist/tests/test_gui_version_layout.py.
-# why Tant que la GUI n'est pas reconstruite, ces corrections restent invisibles
-# pour qui installe le paquet : c'est le binaire officiel qui est livré.
-# why L'etape a ete reellement executee de bout en bout (qmake 5.15.18, WSL
-# Ubuntu) et son rendu verifie hors ecran par dist/tests/test_gui_render.sh,
-# qui compile la GUI, appelle le vrai SetVersionLabel() sur la vraie forme
-# .ui, mesure le texte rendu et ecrit une capture PNG.
-# why Pieges rencontres, consigner pour ne pas les repayer : le .pro amont
-# pointait sur des chemins ABSOLUS /home/panda/... (il a ete rendu relatif a
-# $$PWD), et qmake doit etre lance depuis la RACINE du projet (Ventoy2Disk),
-# pas depuis QT/ : les chemins de SOURCES (Core/, Lib/, Web/) y sont relatifs.
-# why why L'étape est désactivée par défaut : la reconstruction est native x86_64,
-# alors que l'archive contient quatre binaires Qt d'architectures différentes.
-# Le runtime x86_64 n'est substitué qu'après validation du processeur, des symboles
-# GLIBC et Qt requis contre la baseline ; sinon le binaire officiel reste intact.
+# comprise. Or les interfaces amont sont dimensionnées pour une version de six
+# caractères (« 1.0.53 ») : celle du fork en compte onze (« 1.1.19-Fork ») et en
+# a compté dix-huit (« 1.1.20-ventoy-sort »). Les sources ont été corrigées côté
+# Qt (taille de police calculée à l'exécution, SetVersionLabel) — voir
+# dist/tests/test_gui_version_layout.py.
+# why Reconstruire la GUI sur l'hôte ne suffit PAS : compilé contre le glibc/Qt
+# de l'hôte, le binaire hérite de GLIBC_2.34+ (__libc_start_main) et relève
+# l'ABI du paquet. La chaîne reproductible vit dans gui-abi/ : chroot CentOS 7
+# épinglé par digest d'image (l'environnement du Dockerfile amont), gcc 4.8.5 +
+# Qt 5.9 de CentOS, sans démon Docker ni root (unshare + chroot en user
+# namespace). Elle produit un binaire max GLIBC_2.14, mêmes NEEDED que
+# l'officiel, avec le correctif du fork compilé dedans.
+# why La garde ci-dessous est indépendante du script de build : elle re-vérifie
+# l'ABI (GLIBC max, NEEDED, symboles du correctif) contre le binaire officiel
+# extrait de BASE_LINUX avant de toucher au paquet.
 step_rebuild_gui() {
-    if [ "${GUI_REBUILD:-0}" != "1" ]; then
-        log "GUI : non reconstruite (GUI_REBUILD absent) — binaires officiels conservés"
+    if [ "${GUI_REBUILD:-1}" != "1" ]; then
+        log "GUI : non reconstruite (GUI_REBUILD=0) — binaires officiels conservés"
         return 0
     fi
+    [ "$(uname -s)" = "Linux" ] || die "GUI_REBUILD=1 exige Linux/WSL (chroot épinglé) ; hôte : $(uname -s)"
+    [ "$(uname -m)" = "x86_64" ] || die "GUI_REBUILD=1 compile une GUI x86_64 ; hôte : $(uname -m)"
 
-    local qmake_bin= src_dir= work= built=
-    for qmake_bin in qmake-qt5 qmake-qt5.15 qmake; do
-        if command -v "$qmake_bin" >/dev/null 2>&1; then break; fi
-        qmake_bin=
-    done
-    if [ -z "$qmake_bin" ]; then
-        die "GUI_REBUILD=1 exige une toolchain Qt5, absente ici.
-  Dans le WSL de build :  apt-get install -y qtbase5-dev qtbase5-dev-tools qt5-qmake g++ pkg-config
-  (prefixer par sudo si la session WSL n'est pas root)
-  Ou relancer sans GUI_REBUILD (binaires GUI officiels conservés)."
-    fi
+    local driver=$B/gui-abi/build_gui_linux_abi.sh
+    local built=$B/gui-abi/Ventoy2Disk.qt5
+    local checker=$B/gui-abi/check_gui_abi.py
+    [ -x "$driver" ] || die "chaîne GUI absente : $driver"
+    [ -f "$checker" ] || die "contrôleur ABI absent : $checker"
 
-    src_dir=$REPO/LinuxGUI/Ventoy2Disk
-    [ -f "$src_dir/QT/Ventoy2Disk.pro" ] || die "$src_dir/QT/Ventoy2Disk.pro introuvable"
+    # ABI de référence = celle du binaire officiel livré dans BASE_LINUX.
+    local base_gui=$B/gui-abi/baseline-officiel.qt5 base_glibc
+    tar -xOzf "$BASE_LINUX" "./$BASE_ROOT/tool/x86_64/Ventoy2Disk.qt5" > "$base_gui" \
+        || die "lecture de la GUI baseline impossible"
+    base_glibc=$(readelf --version-info "$base_gui" \
+        | grep -oE 'GLIBC_[0-9]+\.[0-9]+' | sort -Vu | tail -1 | sed 's/GLIBC_//')
+    [ -n "$base_glibc" ] || die "impossible de déterminer l'ABI glibc de la baseline"
 
-    work=$B/gui-build
-    rm -rf "$work"
-    mkdir -p "$work"
-    # Copie jetable : qmake écrit Makefile et .o à côté des sources.
-    cp -r "$src_dir/." "$work/"
+    log "GUI : reconstruction dans le chroot CentOS 7 épinglé (ABI cible GLIBC_$base_glibc)"
+    OUT="$built" "$driver" --target-glibc "$base_glibc" || die "échec de la reconstruction de la GUI"
 
-    local rc=0
-    (
-        # qmake se lance depuis la RACINE du projet : les chemins de SOURCES
-        # (Core/, Lib/, Web/) y sont relatifs. Lance depuis QT/, qmake ne trouve
-        # plus aucun fichier et make echoue sur « Core/ventoy_crc32.c ».
-        cd "$work" || exit 1
-        "$qmake_bin" QT/Ventoy2Disk.pro || exit 1
-        make -j"${JOBS:-1}" || exit 1
-    ) > "$B/log-gui-build.txt" 2>&1 || rc=$?
-    if [ "$rc" -ne 0 ]; then
-        die "échec de la reconstruction de la GUI Qt (code $rc) — voir log-gui-build.txt"
-    fi
+    python3 "$checker" "$built" \
+        --target-glibc "$base_glibc" \
+        --reference "$base_gui" \
+        --require-symbol _ZN12QFontMetricsC1ERK5QFont \
+        --require-symbol _ZN5QFont12setPointSizeEi \
+        || die "ABI de la GUI reconstruite incompatible avec l'officiel"
 
-    built=$(find "$work" -maxdepth 3 -type f -name 'Ventoy2Disk' -perm -u+x | head -1)
-    [ -n "$built" ] || die "binaire Ventoy2Disk introuvable après qmake/make — voir log-gui-build.txt"
-
-    # Le binaire qmake/make est natif : il ne peut remplacer que la GUI x86_64.
-    # Les versions aarch64/i386/mips64el doivent rester les binaires officiels :
-    # elles ont des architectures et des toolchains Qt differentes.
-    [ "$(uname -m)" = "x86_64" ] || die "GUI_REBUILD=1 compile une GUI native x86_64 ; hôte détecté : $(uname -m)"
-    readelf -h "$built" | grep -q 'Machine:.*X86-64' || die "GUI reconstruite non x86_64 : $built"
-
-    # Le binaire livré ne doit pas relever les prérequis de glibc du runtime officiel.
-    local built_glibc base_glibc base_gui="$work/baseline-x86_64.qt5"
-    built_glibc=$(readelf --version-info "$built" | grep -oE 'GLIBC_[0-9]+\.[0-9]+(\.[0-9]+)?' | sort -Vu | tail -1 | cut -d_ -f2)
-    # Le linker dynamique est requis par tout ELF, mais n'est pas une version
-    # GLIBC symbolisee : ne pas laisser /lib64/ld-linux-x86-64.so.2 gonfler le max.
-    [ -n "$built_glibc" ] || die "aucune version GLIBC_ trouvee dans la GUI construite"
-    tar -xOzf "$BASE_LINUX" "./$BASE_ROOT/tool/x86_64/Ventoy2Disk.qt5" > "$base_gui" || die "lecture de la GUI baseline impossible"
-    base_glibc=$(readelf --version-info "$base_gui" | grep -oE 'GLIBC_[0-9]+\.[0-9]+(\.[0-9]+)?' | sort -Vu | tail -1 | cut -d_ -f2)
-    [ -n "$built_glibc" ] && [ -n "$base_glibc" ] || die "impossible de determiner les prérequis glibc"
-    version_le() { [ "$(printf '%s
-%s
-' "$1" "$2" | sort -V | tail -1)" = "$2" ]; }
-    version_le "$built_glibc" "$base_glibc" || die "GUI construite exige GLIBC_$built_glibc ; baseline=$base_glibc, ABI incompatible"
-
-    # Qt est dynamiquement fourni par le système : la baseline Qt 5.9 ne
-    # garantit pas que les API Qt 5.15 disponibles sur l'hôte existeront partout.
-    local built_qt base_qt base_qt_symbols
-    built_qt=$(readelf --version-info "$built" | grep -oE 'Qt_[0-9]+(\.[0-9]+)*' | sort -Vu | tail -1)
-    base_qt=$(readelf --version-info "$base_gui" | grep -oE 'Qt_[0-9]+(\.[0-9]+)*' | sort -Vu | tail -1)
-    [ -n "$built_qt" ] && [ -n "$base_qt" ] || die "impossible de determiner les symboles Qt requis"
-    version_le "${built_qt#Qt_}" "${base_qt#Qt_}" || die "GUI construite exige $built_qt ; baseline=$base_qt, ABI Qt incompatible"
-    base_qt_symbols=$(readelf --version-info "$base_gui" | grep -oE 'Qt_[0-9]+(\.[0-9]+)*' | sort -u)
-    while IFS= read -r sym; do
-        [ -z "$sym" ] && continue
-        grep -Fxq "$sym" <<<"$base_qt_symbols" || die "GUI construite requiert $sym, absent des versions de symbole Qt de la baseline"
-    done < <(readelf --version-info "$built" | grep -oE 'Qt_[0-9]+(\.[0-9]+)*' | sort -u)
-
-    # Ne modifier que la cible native x86_64. Les trois autres ELF proviennent
-    # de toolchains/architectures distinctes ; les remplacer par ce binaire serait
-    # une corruption de paquet.
+    # Seule la cible x86_64 est remplacée : les trois autres ELF (aarch64,
+    # i386, mips64el) viennent de toolchains distinctes et restent officiels.
     local d="$PKG/tool/x86_64" m
     [ -f "$d/Ventoy2Disk.qt5" ] || die "GUI x86_64 introuvable dans $d"
     m=$(stat -c %Y "$d/Ventoy2Disk.qt5")
@@ -938,9 +887,8 @@ step_rebuild_gui() {
     touch -d "@$m" "$d/Ventoy2Disk.qt5"
     EXPECTED_DIFF_FILES="$EXPECTED_DIFF_FILES tool/x86_64/Ventoy2Disk.qt5"
 
-    ok "GUI Qt x86_64 reconstruite ; les binaires aarch64/i386/mips64el restent officiels"
+    ok "GUI Qt x86_64 reconstruite (max GLIBC_$base_glibc) ; aarch64/i386/mips64el restent officiels"
     log "  sha256 du binaire reconstruit : $(sha256 "$built")"
-    log "ATTENTION : le contenu du paquet s'écarte de la base officielle — l'empreinte change"
 }
 
 # -------------------------------------------------------------------------------------

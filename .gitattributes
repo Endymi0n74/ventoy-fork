@@ -10,3 +10,6 @@ dist/ventoy-sort-build/*.cmd text eol=crlf
 README.fr.md text eol=lf
 README.md text eol=crlf
 LinuxGUI/WebUI/index.html text eol=crlf
+dist/ventoy-sort-build/gui-abi/*.sh text eol=lf
+dist/ventoy-sort-build/gui-abi/*.py text eol=lf
+dist/ventoy-sort-build/gui-abi/*.md text eol=lf
