@@ -43,10 +43,27 @@ CSC="/c/Windows/Microsoft.NET/Framework64/v4.0.30319/csc.exe"
 [ -f "$CSC" ] || { echo "FATAL: csc.exe not found (needed to build the .exe shims)"; exit 2; }
 
 # Real binaries the shims forward to.
-GIT_REAL=""
-for c in /mingw64/bin/git.exe /usr/bin/git.exe; do
-    if [ -x "$c" ]; then GIT_REAL="$(cygpath -w "$c")"; break; fi
-done
+# git.exe is first resolved the way the shell does (command -v), then from the
+# usual Git for Windows prefixes: on the hosted runners it is not always under
+# /mingw64/bin or /usr/bin (e.g. /cmd/git.exe).
+find_git_exe() {
+    local c w
+    for c in "$(command -v git 2>/dev/null || true)" \
+             /mingw64/bin/git.exe /usr/bin/git.exe /cmd/git.exe \
+             "/c/Program Files/Git/cmd/git.exe" \
+             "/c/Program Files/Git/mingw64/bin/git.exe"; do
+        [ -n "$c" ] && [ -e "$c" ] || continue
+        case "$c" in
+            [A-Za-z]:*) w="$c" ;;                       # already a Windows path
+            *) w="$(cygpath -w "$c" 2>/dev/null || true)" ;;
+        esac
+        [ -n "$w" ] || continue
+        case "$w" in *.exe) ;; *) w="$w.exe" ;; esac
+        [ -f "$w" ] && { printf '%s' "$w"; return 0; }
+    done
+    return 1
+}
+GIT_REAL="$(find_git_exe)" || GIT_REAL=""
 [ -n "$GIT_REAL" ] || { echo "FATAL: git.exe not found"; exit 2; }
 GH_REAL="$(cygpath -w "$(command -v python)")"
 export GIT_REAL GH_REAL PYTHONIOENCODING=utf-8
