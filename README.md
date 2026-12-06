@@ -94,6 +94,9 @@ keeps the official ABI (max `GLIBC_2.14`, the same `NEEDED`) while carrying the 
 version-label code. The i386, aarch64 and mips64el GUI binaries, and the Windows GUI, stay
 the official ones.
 
+The rebuilt binary was also launched in a WSLg graphics session and checked on screen: the
+`1.1.19-Fork` label measures 169 px inside its 301 px frame, with no overflow.
+
 ## Validating the change
 
 A standalone regression harness — no Docker, WSL or VM, only **clang** and **Python 3**:
@@ -113,7 +116,8 @@ harness from the extraction. Set `SKIP_SWEEP=1` to skip the sweep.
   and OVMF, not on physical hardware; a full boot ISO was deliberately not built.
 - **The GUI fix ships for x86_64 only**, as explained above: the other Linux GUI binaries and
   the Windows GUI come from the official runtime. The rebuilt binary was checked headless
-  (offscreen start, ABI, symbols), not on a real X11/Wayland session.
+  (offscreen start, ABI, symbols) and on screen in WSLg, but not on a physical
+  X11/Wayland desktop.
 - The Windows package was reproduced byte-for-byte across two independent CI runs; the
   Linux package builds on a pinned `ubuntu-24.04` because the compiler version changes
   GRUB's output bytes (`dist/tests/test_linux_reproducibility.sh` builds it twice in

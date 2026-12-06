@@ -103,6 +103,10 @@ Deux exécutions complètes produisent le **même sha256**
 (`cbc5fdd475bd1cdf518aa3a102e2dd5a00def692d1a95cf6f63bbd7de10271f1`,
 281 040 octets).
 
+Le binaire reconstruit a également été lancé dans une session graphique WSLg
+(WSLg 1.0.79, XWayland) et vérifié à l'écran : le libellé « 1.1.19-Fork » y est
+rendu en 169 px dans un cadre de 301 px, sans débordement.
+
 Côté empaquetage, `GUI_REBUILD` passe à **1 par défaut** : l'étape 5b appelle
 la chaîne, re-vérifie l'ABI contre le binaire officiel, puis remplace
 `tool/x86_64/Ventoy2Disk.qt5` (mtime officiel restauré) avant l'assemblage.
@@ -184,6 +188,6 @@ de la GUI avec l'ABI de l'officiel, et sa présence dans le paquet Linux.
 
 Non validé : un boot réel sur clé USB avec ce code ; les tests QEMU tournent
 des ISO factices (menu et tri) et Secure Boot n'est pas enrôlé dans ces VM —
-la validité des signatures y est vérifiée par `sbverify`. La GUI n'a été vue
-que hors écran (démarrage offscreen), pas sur une vraie session X11/Wayland,
-et la GUI Windows n'est pas modifiée.
+la validité des signatures y est vérifiée par `sbverify`. La GUI a été vue hors
+écran et dans une session WSLg, mais pas sur un bureau X11/Wayland physique, et
+la GUI Windows n'est pas modifiée.

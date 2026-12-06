@@ -97,6 +97,10 @@ conserve l'ABI de l'officiel (max `GLIBC_2.14`, mêmes `NEEDED`) tout en contena
 libellé de version du fork. Les GUI i386, aarch64 et mips64el, ainsi que la GUI Windows,
 restent celles de l'officiel.
 
+Le binaire reconstruit a aussi été lancé dans une session graphique WSLg et vérifié à
+l'écran : le libellé « 1.1.19-Fork » y mesure 169 px dans un cadre de 301 px, sans
+débordement.
+
 ## Valider le changement
 
 Harnais de régression autonome — ni Docker, ni WSL, ni machine virtuelle, seulement
@@ -118,8 +122,8 @@ harnais. `SKIP_SWEEP=1` saute le sweep.
   complète a été volontairement abandonnée.
 - **Le correctif de GUI n'est livré que pour x86_64**, comme expliqué plus haut : les autres
   GUI Linux et la GUI Windows viennent du runtime officiel. Le binaire reconstruit a été
-  vérifié hors écran (démarrage offscreen, ABI, symboles), pas sur une vraie session
-  X11/Wayland.
+  vérifié hors écran (démarrage offscreen, ABI, symboles) et à l'écran dans une session
+  WSLg, mais pas sur un bureau X11/Wayland physique.
 - Le paquet Windows a été reproduit à l'octet près lors de deux exécutions CI
   indépendantes ; le paquet Linux se construit sur un `ubuntu-24.04` épinglé, car la
   version du compilateur change les octets produits par GRUB
