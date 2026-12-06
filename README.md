@@ -88,9 +88,11 @@ and `MBR`. Qt: window
 boxes 250 → 430 px. `Ventoy2Disk.pro` also had absolute `/home/panda/...` include paths,
 now relative, so the project builds outside its original author's machine.
 
-**This is a source-level fix.** The currently published binary packages embed the official Ventoy
-1.1.18 runtime, GUI binaries included — the Linux build deliberately keeps the official
-ones (`GUI_REBUILD` off) — so the redrawn Qt window is **not** in them.
+**Since v1.1.19-Fork the Linux package ships this fix.** `tool/x86_64/Ventoy2Disk.qt5` is
+rebuilt in a pinned CentOS 7 chroot — the environment upstream's `Dockerfile` uses — so it
+keeps the official ABI (max `GLIBC_2.14`, the same `NEEDED`) while carrying the fork's
+version-label code. The i386, aarch64 and mips64el GUI binaries, and the Windows GUI, stay
+the official ones.
 
 ## Validating the change
 
@@ -109,7 +111,9 @@ harness from the extraction. Set `SKIP_SWEEP=1` to skip the sweep.
 
 - **No real USB boot has been validated.** The modified GRUB has been exercised in QEMU
   and OVMF, not on physical hardware; a full boot ISO was deliberately not built.
-- **The GUI fix ships as source only**, as explained above.
+- **The GUI fix ships for x86_64 only**, as explained above: the other Linux GUI binaries and
+  the Windows GUI come from the official runtime. The rebuilt binary was checked headless
+  (offscreen start, ABI, symbols), not on a real X11/Wayland session.
 - The Windows package was reproduced byte-for-byte across two independent CI runs; the
   Linux package builds on a pinned `ubuntu-24.04` because the compiler version changes
   GRUB's output bytes (`dist/tests/test_linux_reproducibility.sh` builds it twice in
@@ -119,7 +123,8 @@ harness from the extraction. Set `SKIP_SWEEP=1` to skip the sweep.
   `BASELINES` table of `dist/check_release_pkg.py`; the assets published with
   v1.1.18-Fork were built from 1.1.18 before this sync. The inventories are unchanged —
   45 files on Windows, 137 on Linux, the same names as 1.1.18 — so the same 5 and 3
-  contents change. The 1.1.19 `grub.cfg` calls `vt_timeout_lock` / `vt_theme_lock` /
+  contents change, plus `tool/x86_64/Ventoy2Disk.qt5` in the Linux package (`GUI_REBUILD=0`
+  brings it back to 3). The 1.1.19 `grub.cfg` calls `vt_timeout_lock` / `vt_theme_lock` /
   `terminal_lock` / `lockfont`, so the loaders must be built from the matching 1.1.19
   sources: that is what these packages ship.
 

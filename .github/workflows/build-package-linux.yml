@@ -15,10 +15,12 @@ name: Release package (Linux)
 # version changes the bytes GRUB produces, so a drifting label would silently
 # change the published fingerprint from one release to the next.
 #
-# GUI_REBUILD is deliberately left off. It would rebuild only the x86_64 Qt GUI
-# and is refused anyway unless the result stays below the official runtime's
-# GLIBC/Qt requirements; this runner is far too new for that. The package
-# therefore ships the official GUI binaries, like every build so far.
+# GUI_REBUILD stays at its default (on): dist/ventoy-sort-build/gui-abi/
+# rebuilds the x86_64 Qt GUI inside a chroot of the pinned CentOS 7 rootfs, so
+# the result keeps the official ABI (max GLIBC_2.14, same NEEDED) whatever the
+# runner's toolchain is, and carries the fork's version-label fix. The job
+# proves it with check_gui_abi.py, and dist/check_release_pkg.py then expects
+# tool/x86_64/Ventoy2Disk.qt5 as the fourth changed file.
 
 on:
   release:
@@ -91,6 +93,16 @@ jobs:
             build-essential autoconf automake autopoint gettext pkg-config \
             bison flex python3 mtools xz-utils zip unzip tar gzip git curl \
             ca-certificates openssl gcc-aarch64-linux-gnu sbsigntool
+
+      - name: Allow the unprivileged chroot used by the GUI rebuild
+        run: |
+          # Ubuntu 24.04 restricts unprivileged user namespaces through AppArmor;
+          # the GUI rebuild runs its chroot inside `unshare -Urmp` as the runner
+          # user (no Docker, no root), so lift the restriction for this job only.
+          if sysctl -n kernel.apparmor_restrict_unprivileged_userns >/dev/null 2>&1; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          unshare -Urmp --fork --map-root-user true
 
       - name: Fetch and pin the official 1.1.19 baseline
         run: |

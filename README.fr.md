@@ -91,10 +91,11 @@ l'exécution entre 20 pt et un plancher de 9 pt. GTK : libellés 120 → 305 px.
 `.vtoy_ver` en largeur intrinsèque, boîtes 250 → 430 px. `Ventoy2Disk.pro` avait aussi des
 chemins d'inclusion absolus `/home/panda/...`, désormais relatifs.
 
-**Il s'agit d'un correctif au niveau des sources.** Les paquets binaires actuellement publiés
-embarquent le runtime officiel Ventoy 1.1.18, GUI comprise — le build Linux conserve
-volontairement les binaires officiels (`GUI_REBUILD` désactivé) — : la fenêtre Qt
-redessinée n'y est **pas**.
+**Depuis v1.1.19-Fork, le paquet Linux livre ce correctif.** `tool/x86_64/Ventoy2Disk.qt5` est
+reconstruit dans un chroot CentOS 7 épinglé — l'environnement du `Dockerfile` amont — donc il
+conserve l'ABI de l'officiel (max `GLIBC_2.14`, mêmes `NEEDED`) tout en contenant le code du
+libellé de version du fork. Les GUI i386, aarch64 et mips64el, ainsi que la GUI Windows,
+restent celles de l'officiel.
 
 ## Valider le changement
 
@@ -115,7 +116,10 @@ harnais. `SKIP_SWEEP=1` saute le sweep.
 - **Aucun démarrage réel depuis une clé USB n'a été validé.** Le GRUB modifié a été
   éprouvé sous QEMU et OVMF, pas sur du matériel ; la construction d'une ISO de boot
   complète a été volontairement abandonnée.
-- **Le correctif de GUI n'est livré qu'en source**, comme expliqué plus haut.
+- **Le correctif de GUI n'est livré que pour x86_64**, comme expliqué plus haut : les autres
+  GUI Linux et la GUI Windows viennent du runtime officiel. Le binaire reconstruit a été
+  vérifié hors écran (démarrage offscreen, ABI, symboles), pas sur une vraie session
+  X11/Wayland.
 - Le paquet Windows a été reproduit à l'octet près lors de deux exécutions CI
   indépendantes ; le paquet Linux se construit sur un `ubuntu-24.04` épinglé, car la
   version du compilateur change les octets produits par GRUB
@@ -126,7 +130,8 @@ harnais. `SKIP_SWEEP=1` saute le sweep.
   et dans la table `BASELINES` de `dist/check_release_pkg.py` ; les assets publiés avec
   v1.1.18-Fork l'ont été depuis 1.1.18, avant cette synchro. Les inventaires sont
   identiques à ceux de 1.1.18 — 45 fichiers sous Windows, 137 sous Linux — donc les
-  mêmes 5 et 3 contenus changent. Le `grub.cfg` de 1.1.19 appelle `vt_timeout_lock` /
+  mêmes 5 et 3 contenus changent, plus `tool/x86_64/Ventoy2Disk.qt5` côté Linux
+  (`GUI_REBUILD=0` ramène à 3). Le `grub.cfg` de 1.1.19 appelle `vt_timeout_lock` /
   `vt_theme_lock` / `terminal_lock` / `lockfont` : les chargeurs doivent donc être
   compilés à partir des sources 1.1.19 assorties, et c'est ce que livrent ces paquets.
 

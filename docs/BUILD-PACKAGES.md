@@ -35,9 +35,10 @@ Le runner Linux est figé sur `ubuntu-24.04` et non `ubuntu-latest` : la version
 du compilateur change les octets produits par GRUB et déplacerait
 silencieusement l’empreinte publiée d’une release à l’autre.
 
-`GUI_REBUILD` reste désactivé des deux côtés : le garde-fou d’ABI refuse la
-substitution sur une toolchain récente, et les paquets embarquent donc les
-binaires GUI officiels.
+Côté Linux, la GUI Qt x86_64 est reconstruite par défaut dans un chroot
+CentOS 7 épinglé (`dist/ventoy-sort-build/gui-abi/`), donc indépendamment de la
+toolchain de l’hôte : le paquet embarque le correctif du fork avec l’ABI de
+l’officiel. Côté Windows, les binaires GUI restent ceux de l’officiel.
 
 ## Publier les paquets binaires
 
@@ -308,7 +309,7 @@ Le même principe existe pour le paquet Linux : le lanceur `.cmd` utilise le mê
 - `dist/ventoy-sort-build/build_ventoy_sort_linux.sh` — le script (exécuté sous WSL) ;
 - `dist/ventoy-sort-build/build_ventoy_sort_linux.cmd` — le lanceur Windows, protégé par le même superviseur WSL.
 
-Différence assumée avec le packaging amont (`INSTALL/ventoy_pack.sh`, qui reconstruit tout via `losetup`) : ce script ne monte rien et ne remplace que les charges utiles GRUB et les signatures — tous les binaires runtime de l’archive officielle (tools, GUI, WebUI, scripts) sont repris tels quels, même approche que le script Windows.
+Différence assumée avec le packaging amont (`INSTALL/ventoy_pack.sh`, qui reconstruit tout via `losetup`) : ce script ne monte rien et ne remplace que les charges utiles GRUB, les signatures et la GUI Qt x86_64 — les autres binaires runtime de l’archive officielle (tools, GUI i386/aarch64/mips64el, WebUI, scripts) sont repris tels quels, même approche que le script Windows.
 
 ### Prérequis
 
@@ -331,7 +332,7 @@ Préflight (outils, cross arm64, sbsigntool, clé MOK, shim de temps figé, tél
 1. **build GRUB 2.04** en quatre plateformes — arm64-efi d’abord (cross `aarch64-linux-gnu-*`, options reprises à l’identique de `GRUB2/buildgrub.sh`), puis i386-pc, x86_64-efi, i386-efi ; le marqueur `Ventoy img list count mismatch` est vérifié dans les quatre `ventoy.mod` installés.
 2. **charges utiles GRUB** — `core.img`, `grubx64_real.efi`, `grubia32_real.efi`, `BOOTAA64.EFI` via les commandes `grub-mkimage` exactes de `install.sh` (listes `all_modules_legacy` / `all_modules_uefi` / `all_modules_arm64_uefi`), puis signature des trois chargeurs.
 3. **préparation du paquet** depuis l’archive officielle — les mtimes des trois fichiers à remplacer sont capturés.
-4. **reconstruction optionnelle de la GUI Qt** (`GUI_REBUILD=1`) — ABI x86_64 validée contre la baseline, remplacement refusé si les symboles glibc/Qt requis sont plus récents.
+4. **reconstruction de la GUI Qt x86_64** (par défaut ; `GUI_REBUILD=0` la désactive) — chroot CentOS 7 épinglé, ABI validée contre la baseline avant tout remplacement.
 5. **patch de l’image disque + signatures Secure Boot** — remplacement des chargeurs x64/ia32 et de `BOOTAA64.EFI` (le chargeur GRUB arm64 lui-même, sans shim : constaté en 1.1.17 comme en 1.1.18), empreinte x64 dans `fbx64.efi`, version dans `grub.cfg`, re-signature de tous les PE x64/ia32/arm64 concernés (`ventoy_*`, `iso9660_*`, `udf_*`, `vtoyutil_*`, `wimboot*` via décompresser → signer → re-compresser), certificat `ENROLL_THIS_KEY_IN_MOKMANAGER.cer`, restauration des horodatages FAT.
 6. **assemblage** — `core.img.xz` rembourré à 2047 secteurs, mtimes officielles restaurées, tar déterministe (`--sort=name --owner=0 --format=gnu`, `gzip -n`).
 7. **empreintes + manifeste** — `SHA256SUMS-Fork-linux.txt` + `BUILD-MANIFEST-*-linux.txt`.
@@ -339,14 +340,15 @@ Préflight (outils, cross arm64, sbsigntool, clé MOK, shim de temps figé, tél
 
 ### La GUI Linux dans le paquet
 
-Par défaut, le paquet reprend **tel quel** le runtime de l’archive officielle, GUI comprise : les corrections de mise en page ci-dessus ne deviennent visibles qu’après reconstruction. `GUI_REBUILD=1` compile la GUI Qt x86_64 et compare ses exigences de symboles GLIBC et Qt à la baseline officielle. Le WSL Ubuntu 26.04 utilisé ici exige GLIBC_2.38 et Qt_5.15, contre GLIBC_2.14 et Qt_5.9 pour la GUI officielle : le script refuse cette substitution et laisse le paquet intact. Le paquet comporte aussi des GUI i386, aarch64 et mips64el ; elles ne sont jamais remplacées par le binaire natif x86_64.
+Par défaut (`GUI_REBUILD=1`), le paquet remplace `tool/x86_64/Ventoy2Disk.qt5` par le binaire reconstruit depuis `LinuxGUI/` du dépôt — correctif du fork compris — et le reste du runtime reste celui de l’archive officielle. La reconstruction ne dépend pas de la toolchain de l’hôte : `dist/ventoy-sort-build/gui-abi/build_gui_linux_abi.sh` compile dans un chroot de la couche Docker `library/centos:7` épinglée par digest (gcc 4.8.5, Qt 5.9.7, dépôt `vault.centos.org/7.9.2009`), lancé en user namespace non privilégié — ni démon Docker, ni root. Avant substitution, le script vérifie l’ABI contre le binaire officiel : `GLIBC` max 2.14, `NEEDED` identiques, symboles du correctif présents, démarrage offscreen de 10 s. Deux exécutions complètes produisent le même sha256. Le paquet comporte aussi des GUI i386, aarch64 et mips64el ; elles ne sont jamais remplacées par le binaire x86_64.
 
 ```bash
-apt install -y qtbase5-dev qtbase5-dev-tools qt5-qmake   # prérequis de cette étape
-GUI_REBUILD=1 bash dist/ventoy-sort-build/build_ventoy_sort_linux.sh
+dist/ventoy-sort-build/gui-abi/build_gui_linux_abi.sh   # la chaîne seule
+bash dist/ventoy-sort-build/build_ventoy_sort_linux.sh  # paquet complet, GUI incluse
+GUI_REBUILD=0 bash dist/ventoy-sort-build/build_ventoy_sort_linux.sh   # GUI officielles
 ```
 
-Elle est désactivée par défaut parce que la compilation est native x86_64 alors que le paquet contient aussi des GUI i386, aarch64 et mips64el. Seul le binaire x86_64 peut être remplacé et seulement si ses prérequis GLIBC et Qt ne dépassent pas ceux de la GUI officielle. Avec la toolchain présente ici, le garde-fou ABI interrompt donc le build avant la substitution. Deux pièges ont été rencontrés et sont consignés dans l’en-tête du script : le `.pro` amont pointait sur des chemins absolus `/home/panda/...` (désormais relatifs à `$$PWD`), et `qmake` doit être lancé depuis la **racine** du projet `Ventoy2Disk`, pas depuis `QT/`.
+Elle est active par défaut. Prérequis : `unshare`, `chroot`, `readelf`, `python3`, `curl` et un accès réseau au premier lancement (rootfs ~73 Mo et paquets CentOS) ; le chroot est mis en cache dans `~/.cache/ventoy-gui-abi/centos7-7.9.2009` (`--cache DIR`, `--clean`). Les épingles et les contrôles sont détaillés dans `dist/ventoy-sort-build/gui-abi/README.md`. Deux pièges rencontrés sont consignés dans l’en-tête du script : le `.pro` amont pointait sur des chemins absolus `/home/panda/...` (désormais relatifs à `$$PWD`), et `qmake` doit être lancé depuis la **racine** du projet `Ventoy2Disk`, pas depuis `QT/`.
 
 Deux tests gardent cette mise en page honnête :
 
@@ -355,7 +357,7 @@ python3 dist/tests/test_gui_version_layout.py   # cadres déclarés vs largeur r
 bash    dist/tests/test_gui_render.sh           # compile la GUI et REND la fenêtre hors écran (PNG)
 ```
 
-Le second est le seul qui dise quelque chose de l’écran : il instancie la vraie forme `.ui`, appelle le vrai `Ventoy2DiskWindow::SetVersionLabel()` et compare la largeur du texte **rendu** au cadre. Il sort en 0 si le texte tient, 1 s’il déborde, 2 si Qt5 est absent. La capture est écrite dans `dist/tests/out/`. Le paquet local déjà assemblé conserve les binaires Qt officiels ; sa GUI ne bénéficie donc pas encore du nouveau layout.
+Le second est le seul qui dise quelque chose de l’écran : il instancie la vraie forme `.ui`, appelle le vrai `Ventoy2DiskWindow::SetVersionLabel()` et compare la largeur du texte **rendu** au cadre. Il sort en 0 si le texte tient, 1 s’il déborde, 2 si Qt5 est absent. La capture est écrite dans `dist/tests/out/`. Depuis `v1.1.19-Fork`, le paquet Linux embarque le binaire x86_64 reconstruit ; la GUI Windows et les autres architectures Linux restent officielles.
 
 ### Sorties
 
@@ -371,7 +373,7 @@ Le second est le seul qui dise quelque chose de l’écran : il instancie la vra
 - garde-fous : échec si un haché de `grubia32_real.efi` ou de `BOOTAA64.EFI` apparaissait déjà dans l’image officielle (extension du patch à prévoir), échec si le `signingTime` n’est pas figée ;
 - **reproductibilité** : sonde de préflight — le build échoue si le compilateur natif ou le cross arm64 refuse `-ffile-prefix-map`/`-fmacro-prefix-map` ; puis, après chaque `make install`, échec si un `*.module` ou un `kernel.img` contient encore le chemin de la racine de build (c’est la régression qui faisait diverger deux racines distinctes) ;
 - intégrité `xz -t`, `gzip -t`, `tar -tzf` ;
-- comparaison à l’archive officielle : mêmes noms de fichiers (137 fichiers), trois contenus de base modifiés (`boot/core.img.xz`, `ventoy/ventoy.disk.img.xz`, `ventoy/version`), aucun manquant ni superflu. Si `GUI_REBUILD=1` et que l’ABI passe, le remplacement x86_64 de la GUI est également autorisé.
+- comparaison à l’archive officielle : mêmes noms de fichiers (137 fichiers), trois contenus de base modifiés (`boot/core.img.xz`, `ventoy/ventoy.disk.img.xz`, `ventoy/version`), aucun manquant ni superflu. Le remplacement x86_64 de la GUI est attendu (quatrième contenu modifié) tant que `GUI_REBUILD` n’est pas à 0.
 
 ### Reproductibilité : ce qui est vérifié, et jusqu’où
 
