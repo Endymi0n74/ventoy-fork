@@ -10,13 +10,13 @@ test) est décrite dans [RELEASE_NOTES.md](../RELEASE_NOTES.md). L’enrôlement
 la clé Secure Boot est détaillé dans
 [`PROCEDURE-SECURE-BOOT.md`](../dist/ventoy-sort-build/PROCEDURE-SECURE-BOOT.md).
 
-> **Baseline (mise à jour 2026-10-09)** : les sources du fork portent upstream
-> **v1.1.18** (merge `d6007cab`) et la baseline officielle est **ré-épinglée sur
-> 1.1.18** — URL + SHA-256 dans `.github/workflows/build-package*.yml`,
+> **Baseline (mise à jour 2026-12-06)** : les sources du fork portent upstream
+> **v1.1.19** (synchro jusqu’à `532782e`) et la baseline officielle est **ré-épinglée sur
+> 1.1.19** — URL + SHA-256 dans `.github/workflows/build-package*.yml`,
 > `BASE_ZIP`/`BASE_LINUX` des scripts de build, deux entrées de
-> `dist/check_release_pkg.py`. Le `grub.cfg` de 1.1.18 appelle `vt_timeout_lock`,
-> `vt_theme_lock`, `terminal_lock` et `lockfont`, absents d’un GRUB compilé depuis
-> 1.1.17 : c’est ce ré-épinglage qui les rend présents. Voir aussi la section
+> `dist/check_release_pkg.py`. Le `grub.cfg` de 1.1.19 appelle `vt_timeout_lock`,
+> `vt_theme_lock`, `terminal_lock` et `lockfont` : c’est ce ré-épinglage qui garantit
+> des chargeurs GRUB assortis au `grub.cfg` livré. Voir aussi la section
 > « Synchronisation amont » de [UPSTREAM-FEATURES.md](UPSTREAM-FEATURES.md).
 
 ## Vue d’ensemble
@@ -28,7 +28,7 @@ la clé Secure Boot est détaillé dans
 | Outillage | MSVC, superviseur PowerShell/WSL | GCC natif + cross `aarch64-linux-gnu` |
 | Script | `build_ventoy_sort_windows.sh` | `build_ventoy_sort_linux.sh` |
 | Sortie | `ventoy-<version>-windows.zip` | `ventoy-<version>-linux.tar.gz` |
-| Fichiers modifiés vs 1.1.18 | 5 sur 45 | 3 sur 137 |
+| Fichiers modifiés vs 1.1.19 | 5 sur 45 | 3 sur 137 |
 | Certificat MOK embarqué | `8A:78:E8:AC:…:25:AA:89` | identique |
 
 Le runner Linux est figé sur `ubuntu-24.04` et non `ubuntu-latest` : la version
@@ -69,7 +69,7 @@ Ils doivent former une paire valide. Ainsi, les builds locaux et le CI utilisent
 
 Publier une release stable avec la procédure habituelle, par exemple `dist\make_release.cmd <tag>`. Une fois la release publiée, GitHub Actions lance *Release package* sur un runner `windows-2022` ; celui-ci installe Ubuntu 24.04 dans WSL et reconstruit le zip depuis zéro, avec GRUB recompilé pour quatre cibles, exécutables MSVC et signatures Secure Boot. Le workflow ne s’exécute pas sur un simple push et ignore les prereleases. La version du paquet doit respecter le format stable `X.Y.Z-Fork`. Pour que le déclenchement automatique soit disponible, le workflow `.github/workflows/build-package.yml` doit être présent sur la branche par défaut du dépôt et le commit du tag doit contenir les scripts de build requis. Pour un ancien tag qui ne les contient pas, utiliser le déclenchement manuel ci-dessous avec `--ref master`.
 
-Le job télécharge et vérifie la baseline officielle 1.1.18 épinglée par SHA-256, exécute le banc d’import MOK, construit le paquet, puis lance les trois contrôles de `dist/check_release_pkg.py` : empreinte, marqueur du fork dans les chargeurs EFI et comparaison de l’inventaire/contenu à la baseline. Il vérifie aussi que le certificat MOK secret est bien celui embarqué dans l’image disque. **L’upload n’a lieu qu’après la réussite de toutes ces étapes.** Compter environ 45 à 50 minutes ; suivre le job *Windows binary package (WSL + MSVC) and upload* dans l’onglet **Actions**.
+Le job télécharge et vérifie la baseline officielle 1.1.19 épinglée par SHA-256, exécute le banc d’import MOK, construit le paquet, puis lance les trois contrôles de `dist/check_release_pkg.py` : empreinte, marqueur du fork dans les chargeurs EFI et comparaison de l’inventaire/contenu à la baseline. Il vérifie aussi que le certificat MOK secret est bien celui embarqué dans l’image disque. **L’upload n’a lieu qu’après la réussite de toutes ces étapes.** Compter environ 45 à 50 minutes ; suivre le job *Windows binary package (WSL + MSVC) and upload* dans l’onglet **Actions**.
 
 ### 3. Déclenchement manuel ou remplacement volontaire
 
@@ -117,7 +117,7 @@ Ces trois contrôles sont **automatisés** dans `dist/check_release_pkg.py` (Pyt
 python dist\check_release_pkg.py ventoy-1.1.18-Fork-windows.zip ventoy-…-linux.tar.gz
 ```
 
-La baseline officielle 1.1.18 y est identifiée par sha256 épinglé (`--baseline-dir` pour changer de dossier).
+La baseline officielle 1.1.19 y est identifiée par sha256 épinglé (`--baseline-dir` pour changer de dossier).
 
 ### 1. Empreintes
 
@@ -160,14 +160,14 @@ mtype -i vtoy.img ::/grub/grub.cfg | grep VENTOY_VERSION             # set VENTO
 
 **Critère de succès :** version `1.1.18-Fork`, la ligne `VENTOY_VERSION`, empreinte `core.img.xz` conforme à `SHA256SUMS`, et le marqueur dans **chaque chargeur EFI** (dans les PE, les modules GRUB ne sont pas compressés — contrairement au core BIOS — le texte y est donc cherchable tel quel). Deux réserves honnêtes : (a) le marqueur est **absent des payloads officiels** — c’est justement ce qui le distingue, mais le menu peut rester trié avec les payloads officiels (ils contiennent leur propre tri, moins prévisible) ; (b) les **zips Windows antérieurs à l’extension arm64** (par ex. l’archive empreintée `dafb5c09…`) contiennent encore le chargeur `BOOTAA64.EFI` officiel — pour ces archives-là, `MARQUEUR ABSENT` sur ce fichier est **attendu** ; les zip et tar.gz construits avec le bras arm64 le portent.
 
-### 3. Comparaison à la baseline officielle 1.1.18
+### 3. Comparaison à la baseline officielle 1.1.19
 
 Extraire l’archive officielle à côté du paquet puis comparer les arborescences :
 
 ```bash
 # côté officiel (adapter l’extraction à l’archive en votre possession)
-unzip -q ventoy-1.1.18-windows.zip -d off && mv off/ventoy-1.1.18 off/fork
-# ou, pour l’archive Linux : tar -xzf ventoy-1.1.18-linux.tar.gz -C off && mv off/ventoy-1.1.18 off/fork
+unzip -q ventoy-1.1.19-windows.zip -d off && mv off/ventoy-1.1.19 off/fork
+# ou, pour l’archive Linux : tar -xzf ventoy-1.1.19-linux.tar.gz -C off && mv off/ventoy-1.1.19 off/fork
 
 # côté paquet à vérifier (déjà extrait à l’étape 2, on le renomme simplement)
 mv "$P" fork
@@ -185,7 +185,7 @@ Toute autre ligne (fichier modifié en plus, manquant ou superflu) = paquet non 
 
 La procédure de build repose sur un superviseur PowerShell commun aux lanceurs Windows/Linux, qui évite de dépendre d’un `sleep infinity` externe et relance le build en cas d’arrêt brutal de WSL. Les détails, réglages et test CI sont consignés dans les [notes de version](../RELEASE_NOTES.md).
 
-Le dépôt contient un script unique qui régénère de zéro le paquet Windows complet à partir du code du fork et de l’archive officielle 1.1.18 — charge utiles GRUB recompilées (BIOS + UEFI64 + UEFI32 + UEFI arm64), exes Ventoy2Disk, image disque patchée, signatures Secure Boot avec la clé MOK locale — puis prouve sa propre reproductibilité :
+Le dépôt contient un script unique qui régénère de zéro le paquet Windows complet à partir du code du fork et de l’archive officielle 1.1.19 — charge utiles GRUB recompilées (BIOS + UEFI64 + UEFI32 + UEFI arm64), exes Ventoy2Disk, image disque patchée, signatures Secure Boot avec la clé MOK locale — puis prouve sa propre reproductibilité :
 
 - `dist/ventoy-sort-build/build_ventoy_sort_windows.sh` — le script (exécuté sous WSL) ;
 - `dist/ventoy-sort-build/build_ventoy_sort_windows.cmd` — le lanceur Windows, protégé par le superviseur WSL commun ; détails et réglages dans les [notes de version](../RELEASE_NOTES.md).
@@ -203,7 +203,7 @@ Le dépôt contient un script unique qui régénère de zéro le paquet Windows 
 
   (`gh` est un substitut facultatif à `curl` pour le téléchargement du tarball GRUB.)
 - **Windows : Visual Studio 2022** (BuildTools suffit) avec le composant **MSVC v143** — le script détecte MSBuild et impose `/Brepro`, `WholeProgramOptimization=false` et des répertoires de sortie dédiés.
-- L’**archive officielle** `ventoy-1.1.18-windows.zip` (variable `BASE_ZIP=`, voir le lanceur).
+- L’**archive officielle** `ventoy-1.1.19-windows.zip` (variable `BASE_ZIP=`, voir le lanceur).
 - ~2 Go d’espace disque ; **aucun espace dans le chemin** du dépôt (contrainte `OutDir` de MSBuild).
 - Réseau au premier build uniquement (tarball `grub-2.04.tar.xz` téléchargé puis conservé ; sinon passer `GRUB_TARBALL=`).
 - Au premier lancement, une **clé MOK** est générée dans `secureboot/` et réutilisée ensuite pour tous les builds ; elle n’est jamais incluse dans le paquet.
@@ -287,7 +287,7 @@ Référence sur la chaîne d’outils de référence (gcc 15.2, VS2022 v143, Ubu
 dafb5c09942a780e34c71daf5a5f17bd48d52c8929be9298dfb006b6e3373818  ventoy-1.1.18-ventoy-sort-windows.zip
 ```
 
-Avec le bras arm64 (remplacement et signature de `BOOTAA64.EFI` dans l’image), le zip de référence devient `cf50aa74d3b66e50e4aedcfeb7b5b2f2e543646d2aaf101ecf3d3eb934493501` ; l’empreinte ci-dessus reste celle du build **sans** bras arm64. Ces deux empreintes précèdent la baseline 1.1.18 : les valeurs en vigueur figurent dans les `SHA256SUMS-Fork-*.txt` publiées avec la release.
+Avec le bras arm64 (remplacement et signature de `BOOTAA64.EFI` dans l’image), le zip de référence devient `cf50aa74d3b66e50e4aedcfeb7b5b2f2e543646d2aaf101ecf3d3eb934493501` ; l’empreinte ci-dessus reste celle du build **sans** bras arm64. Ces deux empreintes précèdent la baseline 1.1.19 : les valeurs en vigueur figurent dans les `SHA256SUMS-Fork-*.txt` publiées avec la release.
 
 **Reproductibilité MSVC x64 vérifiée** : `/Brepro` est appliqué à la compilation (`ClCompile`) **et** au linker (`Link`). Le flag linker seul rendait les `.obj` variables (timestamp COFF de l’heure courante), ce qui propageait les écarts dans `.text`/`.rdata`/`.pdata` de l’EXE. Avec `/Brepro` aux deux étapes, deux rebuilds à froid au chemin exact du script donnent les 29 `.obj` et `Ventoy2Disk_X64.exe` identiques bit à bit ; aucun besoin de supprimer `/m` ni d’ajouter `/d1trimfile`. L’EXE retombe sur le hash publié `2243af58…`.
 
@@ -303,7 +303,7 @@ Un harnais QEMU (`dist/ventoy-sort-build/_qemu/`) permet en complément de véri
 
 ## Build reproductible du paquet Linux
 
-Le même principe existe pour le paquet Linux : le lanceur `.cmd` utilise le même superviseur PowerShell et bénéficie des mêmes reprises WSL. Un script unique régénère de zéro `ventoy-<version>-linux.tar.gz` à partir de l’archive officielle 1.1.18, couvrant **quatre** plateformes — BIOS (i386-pc), UEFI x64, UEFI ia32 **et UEFI arm64** — puis prouve sa propre reproductibilité :
+Le même principe existe pour le paquet Linux : le lanceur `.cmd` utilise le même superviseur PowerShell et bénéficie des mêmes reprises WSL. Un script unique régénère de zéro `ventoy-<version>-linux.tar.gz` à partir de l’archive officielle 1.1.19, couvrant **quatre** plateformes — BIOS (i386-pc), UEFI x64, UEFI ia32 **et UEFI arm64** — puis prouve sa propre reproductibilité :
 
 - `dist/ventoy-sort-build/build_ventoy_sort_linux.sh` — le script (exécuté sous WSL) ;
 - `dist/ventoy-sort-build/build_ventoy_sort_linux.cmd` — le lanceur Windows, protégé par le même superviseur WSL.
@@ -321,7 +321,7 @@ Différence assumée avec le packaging amont (`INSTALL/ventoy_pack.sh`, qui reco
       sbsigntool gcc-aarch64-linux-gnu
   ```
 
-- L’**archive officielle** `ventoy-1.1.18-linux.tar.gz` — téléchargée automatiquement et vérifiée contre un sha256 épinglé si absente (`BASE_LINUX=`/`BASE_LINUX_URL=`).
+- L’**archive officielle** `ventoy-1.1.19-linux.tar.gz` — téléchargée automatiquement et vérifiée contre un sha256 épinglé si absente (`BASE_LINUX=`/`BASE_LINUX_URL=`).
 - ~25 minutes et ~2 Go d’espace disque ; la clé MOK de `secureboot/` est réutilisée (générée au premier build, jamais empaquetée).
 
 ### Étapes du pipeline
@@ -415,7 +415,7 @@ Aucun « Ventoy img list count mismatch » ni blocage dans les logs. Deux limite
 
 ## Limites connues
 
-La validation couvre la logique du tri et sa parité structurelle avec le code de production. **Un démarrage réel depuis une clé USB avec le GRUB modifié n’a pas été validé**, et l’image ISO complète n’a pas été reconstruite. Le déploiement utilise les runtimes officiels v1.1.18, qui ne contiennent pas notre modification de GRUB.
+La validation couvre la logique du tri et sa parité structurelle avec le code de production. **Un démarrage réel depuis une clé USB avec le GRUB modifié n’a pas été validé**, et l’image ISO complète n’a pas été reconstruite. Le déploiement utilise les runtimes officiels v1.1.19, qui ne contiennent pas notre modification de GRUB.
 
 Les résultats de performance détaillés et les notes de version sont disponibles dans [PERF_FINDINGS.md](../PERF_FINDINGS.md) et [RELEASE_NOTES.md](../RELEASE_NOTES.md).
 

@@ -31,7 +31,7 @@
 #      WSL     :  wsl -d Ubuntu -- bash /mnt/d/Codex/ventoy/dist/ventoy-sort-build/build_ventoy_sort_windows.sh
 #
 #  Variables d'environnement (toutes optionnelles) :
-#      BASE_ZIP        archive Windows officielle         (def. /mnt/d/Codex/dist/_dl/ventoy-1.1.18-windows.zip)
+#      BASE_ZIP        archive Windows officielle         (def. /mnt/d/Codex/dist/_dl/ventoy-1.1.19-windows.zip)
 #      FORK_VERSION    version inscrite dans le paquet    (def. dernier tag « v*-Fork » ou « v*-ventoy-sort » ;
 #                     un « v » initial accepté et retiré)
 #      GRUB_TARBALL    source grub-2.04.tar.xz            (def. <ce dossier>/grub-2.04.tar.xz, sinon téléchargée)
@@ -63,7 +63,7 @@ SCRIPT_PATH=$(readlink -f "${BASH_SOURCE[0]}")
 B=$(dirname "$SCRIPT_PATH")                 # .../ventoy/dist/ventoy-sort-build
 REPO=$(cd -- "$B/../.." && pwd)             # .../ventoy
 
-BASE_ZIP=${BASE_ZIP:-/mnt/d/Codex/dist/_dl/ventoy-1.1.18-windows.zip}
+BASE_ZIP=${BASE_ZIP:-/mnt/d/Codex/dist/_dl/ventoy-1.1.19-windows.zip}
 GRUB_TARBALL=${GRUB_TARBALL:-$B/grub-2.04.tar.xz}
 GRUB_TARBALL_URL=${GRUB_TARBALL_URL:-https://github.com/ventoy/vtoytoolchain/releases/download/1.0/grub-2.04.tar.xz}
 JOBS=${JOBS:-$(nproc)}

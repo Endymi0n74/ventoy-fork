@@ -31,7 +31,7 @@
 #      WSL     :  wsl -d Ubuntu -- bash /mnt/d/Codex/ventoy/dist/ventoy-sort-build/build_ventoy_sort_linux.sh
 #
 #  Variables d'environnement (toutes optionnelles) :
-#      BASE_LINUX      archive Linux officielle          (def. dist/_dl/ventoy-1.1.18-linux.tar.gz,
+#      BASE_LINUX      archive Linux officielle          (def. dist/_dl/ventoy-1.1.19-linux.tar.gz,
 #                                                          téléchargée + sha256 vérifié si absente)
 #      FORK_VERSION    version inscrite dans le paquet    (def. dernier tag « v*-Fork » ou « v*-ventoy-sort » ;
 #                     un « v » initial accepté et retiré)
@@ -72,9 +72,9 @@ SCRIPT_PATH=$(readlink -f "${BASH_SOURCE[0]}")
 B=$(dirname "$SCRIPT_PATH")                 # .../ventoy/dist/ventoy-sort-build
 REPO=$(cd -- "$B/../.." && pwd)             # .../ventoy
 
-BASE_LINUX=${BASE_LINUX:-/mnt/d/Codex/dist/_dl/ventoy-1.1.18-linux.tar.gz}
-BASE_LINUX_URL=${BASE_LINUX_URL:-https://github.com/ventoy/Ventoy/releases/download/v1.1.18/ventoy-1.1.18-linux.tar.gz}
-BASE_LINUX_PIN=${BASE_LINUX_PIN:-d86ff9de63d94c8b8f1f6b14d23c55af4b88e8207bf2893890892a6a97b1ad54}
+BASE_LINUX=${BASE_LINUX:-/mnt/d/Codex/dist/_dl/ventoy-1.1.19-linux.tar.gz}
+BASE_LINUX_URL=${BASE_LINUX_URL:-https://github.com/ventoy/Ventoy/releases/download/v1.1.19/ventoy-1.1.19-linux.tar.gz}
+BASE_LINUX_PIN=${BASE_LINUX_PIN:-7eaa775fc5ecaef75ee81b5f0e98c976560db8e1d4032190ea8d70144da1e4a9}
 GRUB_TARBALL=${GRUB_TARBALL:-$B/grub-2.04.tar.xz}
 GRUB_TARBALL_URL=${GRUB_TARBALL_URL:-https://github.com/ventoy/vtoytoolchain/releases/download/1.0/grub-2.04.tar.xz}
 JOBS=${JOBS:-$(nproc)}
@@ -549,7 +549,7 @@ step_preflight() {
     # Archive Linux officielle : téléchargée (sha256 épinglé) si absente.
     if [ ! -f "$BASE_LINUX" ]; then
         command -v curl >/dev/null 2>&1 || die "archive absente et curl indisponible : $BASE_LINUX"
-        log "téléchargement de $(basename "$BASE_LINUX") (release officielle v1.1.18)"
+        log "téléchargement de $(basename "$BASE_LINUX") (release officielle v1.1.19)"
         mkdir -p "$(dirname "$BASE_LINUX")"
         curl -fL --retry 3 -o "$BASE_LINUX" "$BASE_LINUX_URL"
         printf '%s  %s\n' "$BASE_LINUX_PIN" "$BASE_LINUX" | sha256sum -c --quiet - \
@@ -800,7 +800,7 @@ step_mkimage() {
 # Étape 5 — mise en place du paquet à partir de l'archive officielle
 # -------------------------------------------------------------------------------------
 step_stage_package() {
-    # Racine officielle de l'archive : « ./ventoy-1.1.18/ » (« sed » lit toute la
+    # Racine officielle de l'archive : « ./ventoy-1.1.19/ » (« sed » lit toute la
     # liste : « head » provoquerait un SIGPIPE interdit par pipefail).
     local base_root
     base_root=$(tar -tzf "$BASE_LINUX" | sed -n '1s|^\./\([^/]*\)/.*|\1|p')

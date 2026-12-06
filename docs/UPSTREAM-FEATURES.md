@@ -1,8 +1,8 @@
-# Fonctions de Ventoy amont — v1.1.18
+# Fonctions de Ventoy amont — v1.1.19
 
 Ce document recense ce que fait [Ventoy](https://github.com/ventoy/Ventoy) **en amont**,
-repris depuis le README du projet pour la version **v1.1.18** (commit `6116894a`, tag
-`v1.1.18`, publié le 2026-10-09). Il
+repris depuis le README du projet pour la version **v1.1.19** (commit `ddea24e`, tag
+`v1.1.19`, publié le 2026-12-04). Il
 existe parce que la surface fonctionnelle de Ventoy est bien plus large que ce que ce
 fork touche : le fork ne change que le **tri des images du menu** et la **mise en page de
 la version dans la GUI Linux** (voir le [README](../README.md) et le
@@ -18,70 +18,55 @@ référence : <https://github.com/ventoy/Ventoy>.
 > [Secure Boot](#secure-boot) plus bas et la procédure d'enrôlement dans
 > [`dist/ventoy-sort-build/PROCEDURE-SECURE-BOOT.md`](../dist/ventoy-sort-build/PROCEDURE-SECURE-BOOT.md).
 
-## Synchronisation amont : v1.1.17 → v1.1.18
+## Synchronisation amont : v1.1.18 → v1.1.19
 
-Le 2026-10-09, `upstream/master` (tag `v1.1.18`, commit `6116894a`) a été fusionné dans
-`master` du fork : 19 commits après `7cbdc5cf` (« 1.1.17 release »). **Le merge n'a posé
-aucun conflit** — `ventoy_cmd.c` est le seul fichier modifié des deux côtés, et leurs
-hunks sont disjoints (le tri fusion du fork occupe les lignes ~2852-3121, upstream touche
-les commandes `ventoy_cmd_check_mode`, `ventoy_cmd_need_secondary_menu`,
-`ventoy_cmd_timeout_lock`/`theme_lock` et le tableau `ventoy_cmds[]`). Le harnais de
-régression passe en mode normal **et** en `--perf`.
+Le 2026-12-06, les 21 commits de `upstream/master` postérieurs à `v1.1.18` (`6116894a`),
+jusqu'à `532782e`, ont été cherry-pickés dans `master` du fork. **Aucun conflit** : aucun
+fichier modifié des deux côtés ne se recouvre — le tri fusion du fork (`ventoy_cmd.c`)
+reste intact, et le fork ne diffère de `upstream/master` que par ses 73 fichiers propres.
+Le harnais de régression passe en mode normal **et** en `--perf`.
 
-### Nouveautés officielles de v1.1.18 (changelog GitHub)
+### Nouveautés officielles de v1.1.19 (changelog GitHub)
 
-- Support **expérimental des images de récupération SteamOS** (#3712, #2875, #1815).
-- **Partition ISO montable « ready to use »** sur les distributions de bureau courantes,
-  nom dm stable `/dev/mapper/VentoyPart`, et montabilité depuis CloneZilla (#3274).
-- Suppression des icônes de disque en double dans la barre latérale sous Linux.
-- Correctif de boot **Fedora 45 beta**.
-- Correctif du contrôle **Secure Boot Windows/WinPE** (certificat Windows CA2011 révoqué,
-  avec le mode ByPass Ventoy et un BIOS à jour).
-- Correctif de la **persistance intermittente sous Ubuntu 24.04** (#3718).
-- Correctif de boot **Grml 2026.09** (#3751).
-- **Support des ISO Syslinux personnalisées** (`syslinux.cfg` à la racine, #3760).
-- Améliorations pour la dernière version de **LinuxConsole** (#3745).
-- **Plugson** : contrôle des entrées *Boot Conf Replace*, limitées à 2 par mode
-  (#3727, #3593).
+- Correctif de la régression du **mode grub2** introduite en 1.1.18 (#3772, #3817).
+- Correctif de la sonde de stockage pour **Ubuntu Server 22.04/24.04/26.04** (#3810).
+- Correctif de la synchronisation des données dans `Ventoy2Disk.sh` (#3806).
+- **Service de nettoyage** des fichiers de règles udev de VentoyPart.
+- Correctif de démarrage pour **NixOS 2605+** (#3813) et pour le dernier **CoreOS**
+  (#3797).
+- Correctif du contrôle Plugson des entrées *Boot Conf Replace* (#3793).
 
 ### Également fusionné (au-delà du changelog)
 
-- **GRUB** : nouvelles commandes `vt_timeout_lock` et `vt_theme_lock` (verrouillage de
-  la variable `timeout` et de la variable `theme` par hooks d'environnement), mode
-  `vtcompat`, commandes `terminal_lock`, `lockfont`, `efifwsetup`, `terminal`, `font` ;
-  loaders linux i386 / arm64 / mips64 et `syslinux_parse` améliorés ; une nouvelle
-  fonction `ventoy_cfg_theme_lock` dans `grub.cfg`.
-- `vt_img_extra_initrd_append` détecte automatiquement le suffixe des modules noyau
-  (`.ko`, `.ko.xz`, `.ko.zst`, …).
-- **Hooks d'amorçage** : chemin des hooks dracut rendu variable (#3753), optimisation du
-  processus udev, et nouveaux hooks « uauto » pour arch, blackPanther, deepin, gobo,
-  hyperbola, kaos, lunar, mageia, manjaro, openEuler, rhel7, suse ; boucle dédiée
-  SteamOS (`IMG/cpio/ventoy/loop/steamos/`).
-- **VtoyTool** : nouveau module `vtoygpt.c`, `vtoydm.c` étendu (nom dm stable), nouvelles
-  commandes, `biso_9660.h` revu.
-- `Ventoy2Disk/build.bat` (toolchain MSVC), VtoyShim EDK2, aide et menu **pt_BR**
-  corrigés, `DOC/BuildVentoyFromSource.txt` mis à jour.
+- **Images MODS** : prise en charge expérimentale (`FUSEISO/vtoy_fuse_iso.c`,
+  `IMG/cpio/ventoy/loop/mods/`, `INSTALL/grub/grub.cfg`), #3771.
+- **Nettoyage udev** : service dédié sous systemd, équivalents sysvinit/openrc/runit,
+  hooks arch/debian/nixos remaniés.
+- **zstdcat 1.6.0** construit depuis les sources (`ZSTD/build.sh`,
+  `ZSTD/mini_zstdcat.c`) et livré dans `ventoy_arm64.cpio`.
+- **Binaires générés retirés du dépôt** : les artefacts de build (`INSTALL/grub/*`,
+  `INSTALL/EFI/BOOT/*.EFI`, cpio, `7za`, `zstdcat`) ne sont plus committés ; ils sont
+  produits par `INSTALL/docker_ci_build.sh`, `INSTALL/ventoy_pack.sh` et
+  `IMG/mkcpio.sh`.
+- Scripts de build/CI optimisés, `grub-2.04/install.sh` mis à jour, chemin racine
+  absolu dans `ventoy-hook-lib.sh`, garde-fou avant libération de pointeur dans
+  `gfxmenu.c`.
 
 ### Portée pour ce fork
 
-- Le merge n'est plus resté au niveau source : la baseline officielle épinglée par
-  SHA-256 est maintenant **1.1.18** (`.github/workflows/build-package*.yml`,
-  `BASE_ZIP`/`BASE_LINUX` des scripts de build, `BASELINES` de
-  `dist/check_release_pkg.py`). Les paquets publiés embarquent donc `grub.cfg`, hooks
-  du cpio et outils de 1.1.18, et les chargeurs GRUB recompilés contiennent le code
-  de 1.1.18. C'est nécessaire : un `grub.cfg` de 1.1.18 appelle `vt_timeout_lock`,
-  `vt_theme_lock`, `terminal_lock` et `lockfont`, qui n'existent que dans un GRUB
-  compilé depuis 1.1.18.
-- Les inventaires ne bougent pas pour autant : 45 fichiers dans le zip Windows et 137
-  dans le tar.gz Linux, les mêmes noms qu'en 1.1.17. Cinq contenus changent donc côté
-  Windows et trois côté Linux, exactement la liste attendue par
-  `dist/check_release_pkg.py`.
-- Les 25 tests du harnais et le mode `--perf` passent, la CI revalide au push, et
-  chaque paquet est contrôlé par la CI (empreinte, marqueur du fork dans les trois
-  chargeurs EFI, inventaire et contenus vs baseline) **avant** d'être attaché à la
-  release.
-- Le **tri fusion reste le seul changement de production du fork** : le merge n'a pas
-  touché `ventoy_cmd_list_img()` ni ses tests.
+- La baseline officielle épinglée par SHA-256 est maintenant **1.1.19**
+  (`.github/workflows/build-package*.yml`, `BASE_ZIP`/`BASE_LINUX` des scripts de
+  build, `BASELINES` de `dist/check_release_pkg.py`). Les paquets reconstruits
+  embarquent donc `grub.cfg`, hooks du cpio et outils de 1.1.19, et les chargeurs GRUB
+  recompilés contiennent le code de 1.1.19.
+- Les inventaires ne bougent pas : 45 fichiers dans le zip Windows et 137 dans le
+  tar.gz Linux, les mêmes noms qu'en 1.1.18. Cinq contenus changent donc côté Windows
+  et trois côté Linux, exactement la liste attendue par `dist/check_release_pkg.py`.
+  Les archives officielles 1.1.19 diffèrent déjà de 1.1.18 sur `boot/boot.img`,
+  `boot/core.img.xz`, `plugson.tar.xz`, les deux images disque et `ventoy/version` :
+  le paquet du fork les reprend, puis remplace ses propres charges utiles.
+- Le **tri fusion reste le seul changement de production du fork** : la synchro n'a
+  pas touché `ventoy_cmd_list_img()` ni ses tests.
 
 ## Ce qu'est Ventoy
 

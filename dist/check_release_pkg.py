@@ -12,7 +12,7 @@
 #                    core BIOS compresse ses modules -> preuve par empreinte)
 #                    et dans les chargeurs EFI grubx64_real.efi / grubia32_real.efi /
 #                    BOOTAA64.EFI extraits de ventoy/ventoy.disk.img.xz
-#   3. BASELINE    : inventaire des contenus vs l'archive OFFICIELLE 1.1.18
+#   3. BASELINE    : inventaire des contenus vs l'archive OFFICIELLE 1.1.19
 #                    (sha256 épinglés ici) : mêmes noms, exactement les fichiers
 #                    attendus modifiés, aucun manquant/superflu
 #
@@ -37,16 +37,16 @@ import zipfile
 
 MARKER = b"Ventoy img list count mismatch"
 
-# Baselines officielles 1.1.18 (téléchargées une fois dans D:\Codex\dist\_dl).
+# Baselines officielles 1.1.19 (téléchargées une fois dans D:\Codex\dist\_dl).
 # Windows : zip ; Linux : tar.gz avec préfixe « ./ ».
 BASELINES = {
     "windows": {
-        "name": "ventoy-1.1.18-windows.zip",
-        "sha256": "082c478e8c432e1ac653899fcf50e3a4077a2851bc6112b5ddd30545962164a9",
+        "name": "ventoy-1.1.19-windows.zip",
+        "sha256": "08c5b2ffabcb81da89eb24fc3607842cb58ada3ee67579f16682208aef685b00",
     },
     "linux": {
-        "name": "ventoy-1.1.18-linux.tar.gz",
-        "sha256": "d86ff9de63d94c8b8f1f6b14d23c55af4b88e8207bf2893890892a6a97b1ad54",
+        "name": "ventoy-1.1.19-linux.tar.gz",
+        "sha256": "7eaa775fc5ecaef75ee81b5f0e98c976560db8e1d4032190ea8d70144da1e4a9",
     },
 }
 
@@ -257,7 +257,7 @@ def check_baseline(pkg, kind, base_dir):
     blpath = os.path.join(base_dir, bl["name"])
     if not os.path.isfile(blpath):
         print(f"    [skip] baseline absente : {blpath}")
-        print("           (télécharger l'archive officielle 1.1.18 pour ce contrôle)")
+        print("           (télécharger l'archive officielle 1.1.19 pour ce contrôle)")
         return True
     got = sha256_file(blpath)
     if got != bl["sha256"]:

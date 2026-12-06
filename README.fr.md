@@ -5,11 +5,12 @@
 
 **Langue / Language:** Français | [English](README.md)
 
-Fork de [ventoy/Ventoy](https://github.com/ventoy/Ventoy) **v1.1.18 upstream**
-(`6116894a`) : une amélioration ciblée du tri des images du menu de démarrage, et des
-paquets Windows et Linux prêts à l'emploi reconstruits depuis les sources. Le merge
-amont v1.1.18 a été fait le 2026-10-09 ; les paquets sont désormais reconstruits à
-partir de l'archive officielle **1.1.18**, voir [Limites connues](#limites-connues).
+Fork de [ventoy/Ventoy](https://github.com/ventoy/Ventoy) **v1.1.19 upstream**
+(`ddea24e`, `master` amont jusqu'à `532782e`) : une amélioration ciblée du tri des
+images du menu de démarrage, et des paquets Windows et Linux prêts à l'emploi
+reconstruits depuis les sources. La synchro amont v1.1.19 a été faite le 2026-12-06 ;
+les paquets sont désormais reconstruits à partir de l'archive officielle **1.1.19**,
+voir [Limites connues](#limites-connues).
 
 Ventoy est un outil libre qui rend une clé USB amorçable : on y copie des images
 ISO/WIM/IMG/VHD(x)/EFI et on choisit celle à démarrer. Tout ce qui suit à propos des
@@ -90,7 +91,7 @@ l'exécution entre 20 pt et un plancher de 9 pt. GTK : libellés 120 → 305 px.
 `.vtoy_ver` en largeur intrinsèque, boîtes 250 → 430 px. `Ventoy2Disk.pro` avait aussi des
 chemins d'inclusion absolus `/home/panda/...`, désormais relatifs.
 
-**Il s'agit d'un correctif au niveau des sources.** Les paquets binaires publiés
+**Il s'agit d'un correctif au niveau des sources.** Les paquets binaires actuellement publiés
 embarquent le runtime officiel Ventoy 1.1.18, GUI comprise — le build Linux conserve
 volontairement les binaires officiels (`GUI_REBUILD` désactivé) — : la fenêtre Qt
 redessinée n'y est **pas**.
@@ -120,21 +121,21 @@ harnais. `SKIP_SWEEP=1` saute le sweep.
   version du compilateur change les octets produits par GRUB
   (`dist/tests/test_linux_reproducibility.sh` le construit deux fois dans des arbres
   isolés et compare les deux).
-- **Les paquets publiés sont construits à partir de l'archive officielle 1.1.18**,
-  épinglée par SHA-256 dans `build-package*.yml`, dans `BASE_ZIP`/`BASE_LINUX` des
-  scripts de build et dans la table `BASELINES` de `dist/check_release_pkg.py`. Les
-  inventaires sont identiques à ceux de 1.1.17 — 45 fichiers sous Windows, 137 sous
-  Linux — donc les mêmes 5 et 3 contenus changent. Le `grub.cfg` de 1.1.18 appelle
-  `vt_timeout_lock` / `vt_theme_lock` / `terminal_lock` / `lockfont`, qui n'existent
-  que dans un GRUB compilé à partir des sources 1.1.18 : c'est ce que livrent ces
-  paquets.
+- **Les paquets sont construits à partir de l'archive officielle 1.1.19**, épinglée par
+  SHA-256 dans `build-package*.yml`, dans `BASE_ZIP`/`BASE_LINUX` des scripts de build
+  et dans la table `BASELINES` de `dist/check_release_pkg.py` ; les assets publiés avec
+  v1.1.18-Fork l'ont été depuis 1.1.18, avant cette synchro. Les inventaires sont
+  identiques à ceux de 1.1.18 — 45 fichiers sous Windows, 137 sous Linux — donc les
+  mêmes 5 et 3 contenus changent. Le `grub.cfg` de 1.1.19 appelle `vt_timeout_lock` /
+  `vt_theme_lock` / `terminal_lock` / `lockfont` : les chargeurs doivent donc être
+  compilés à partir des sources 1.1.19 assorties, et c'est ce que livrent ces paquets.
 
 ## Documentation
 
 | Document | Contenu |
 |---|---|
 | [docs/BUILD-PACKAGES.md](docs/BUILD-PACKAGES.md) | Construction et publication des paquets binaires, les trois contrôles package |
-| [docs/UPSTREAM-FEATURES.md](docs/UPSTREAM-FEATURES.md) | Ventoy amont 1.1.18 : fonctions, plateformes éprouvées, greffons, Secure Boot, documentation officielle |
+| [docs/UPSTREAM-FEATURES.md](docs/UPSTREAM-FEATURES.md) | Ventoy amont 1.1.19 : fonctions, plateformes éprouvées, greffons, Secure Boot, documentation officielle |
 | [RELEASE_NOTES.md](RELEASE_NOTES.md) | Mécanique de publication : tag, `MOVE_TAG=1`, préflight, banc de test |
 | [dist/ventoy-sort-build/PROCEDURE-SECURE-BOOT.md](dist/ventoy-sort-build/PROCEDURE-SECURE-BOOT.md) | Enrôlement de la clé MOK Secure Boot |
 | [PERF_FINDINGS.md](PERF_FINDINGS.md) | Mesures de performance |
@@ -143,10 +144,10 @@ harnais. `SKIP_SWEEP=1` saute le sweep.
 ## Ventoy amont
 
 Le fork change le tri du menu de démarrage et la mise en page de la GUI Linux. Tout le
-reste est Ventoy amont 1.1.18, inchangé : la liste complète des fonctions, les tables de
+reste est Ventoy amont 1.1.19, inchangé : la liste complète des fonctions, les tables de
 plateformes éprouvées, les greffons, Secure Boot et l'index de la documentation
 officielle sont tous conservés dans
-[docs/UPSTREAM-FEATURES.md](docs/UPSTREAM-FEATURES.md), avec ce que la version 1.1.18
+[docs/UPSTREAM-FEATURES.md](docs/UPSTREAM-FEATURES.md), avec ce que la version 1.1.19
 apporte.
 
 Site amont : <https://www.ventoy.net> · [FAQ](https://www.ventoy.net/en/faq.html)

@@ -107,7 +107,7 @@ jobs:
           set -euo pipefail
           bash dist/tests/test_mok_import.sh
 
-      - name: Fetch and pin the official 1.1.18 baseline
+      - name: Fetch and pin the official 1.1.19 baseline
         shell: wsl-bash {0}
         run: |
           set -euo pipefail
@@ -115,9 +115,9 @@ jobs:
           # candidate); the build reads the very same file as BASE_ZIP, so one
           # download serves both.
           mkdir -p _dl
-          curl -fL --retry 3 -o _dl/ventoy-1.1.18-windows.zip \
-            https://github.com/ventoy/Ventoy/releases/download/v1.1.18/ventoy-1.1.18-windows.zip
-          echo "082c478e8c432e1ac653899fcf50e3a4077a2851bc6112b5ddd30545962164a9  _dl/ventoy-1.1.18-windows.zip" | sha256sum -c -
+          curl -fL --retry 3 -o _dl/ventoy-1.1.19-windows.zip \
+            https://github.com/ventoy/Ventoy/releases/download/v1.1.19/ventoy-1.1.19-windows.zip
+          echo "08c5b2ffabcb81da89eb24fc3607842cb58ada3ee67579f16682208aef685b00  _dl/ventoy-1.1.19-windows.zip" | sha256sum -c -
 
       - name: Build the Windows package
         shell: wsl-bash {0}
@@ -140,7 +140,7 @@ jobs:
           cd dist/ventoy-sort-build
           ./build_ventoy_sort_windows.sh \
             "FORK_VERSION=${{ env.TAG }}" \
-            "BASE_ZIP=$PWD/../../_dl/ventoy-1.1.18-windows.zip"
+            "BASE_ZIP=$PWD/../../_dl/ventoy-1.1.19-windows.zip"
 
       - name: Package checks (fingerprint / marker / baseline)
         shell: wsl-bash {0}

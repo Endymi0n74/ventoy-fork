@@ -5,11 +5,11 @@
 
 **Language / Langue:** English | [Français](README.fr.md)
 
-A fork of [ventoy/Ventoy](https://github.com/ventoy/Ventoy) **v1.1.18** (`6116894a`)
-that adds a focused improvement to boot-menu image sorting, and publishes ready-to-boot
-Windows and Linux packages rebuilt from source. Upstream v1.1.18 was merged on
-2026-10-09 and the packages are now rebuilt from the official **1.1.18** archive, see
-[Known limits](#known-limits).
+A fork of [ventoy/Ventoy](https://github.com/ventoy/Ventoy) **v1.1.19** (`ddea24e`,
+upstream `master` up to `532782e`) that adds a focused improvement to boot-menu image
+sorting, and publishes ready-to-boot Windows and Linux packages rebuilt from source.
+Upstream v1.1.19 was synced on 2026-12-06 and the packages are now rebuilt from the
+official **1.1.19** archive, see [Known limits](#known-limits).
 
 Ventoy itself is an open source tool to create bootable USB drives: copy ISO/WIM/IMG/
 VHD(x)/EFI files onto a drive and pick one from a boot menu. Everything below about
@@ -88,7 +88,7 @@ and `MBR`. Qt: window
 boxes 250 → 430 px. `Ventoy2Disk.pro` also had absolute `/home/panda/...` include paths,
 now relative, so the project builds outside its original author's machine.
 
-**This is a source-level fix.** The published binary packages embed the official Ventoy
+**This is a source-level fix.** The currently published binary packages embed the official Ventoy
 1.1.18 runtime, GUI binaries included — the Linux build deliberately keeps the official
 ones (`GUI_REBUILD` off) — so the redrawn Qt window is **not** in them.
 
@@ -114,20 +114,21 @@ harness from the extraction. Set `SKIP_SWEEP=1` to skip the sweep.
   Linux package builds on a pinned `ubuntu-24.04` because the compiler version changes
   GRUB's output bytes (`dist/tests/test_linux_reproducibility.sh` builds it twice in
   isolated trees and compares the two).
-- **The published packages are built from the official 1.1.18 archive**, pinned by
-  SHA-256 in `build-package*.yml`, in `BASE_ZIP`/`BASE_LINUX` of the build scripts and
-  in the `BASELINES` table of `dist/check_release_pkg.py`. The inventories are identical
-  to 1.1.17 — 45 files on Windows, 137 on Linux — so the same 5 and 3 contents change.
-  The 1.1.18 `grub.cfg` calls `vt_timeout_lock` / `vt_theme_lock` / `terminal_lock` /
-  `lockfont`, which only exist in a GRUB built from 1.1.18 sources: that is what these
-  packages ship.
+- **Packages are built from the official 1.1.19 archive**, pinned by SHA-256 in
+  `build-package*.yml`, in `BASE_ZIP`/`BASE_LINUX` of the build scripts and in the
+  `BASELINES` table of `dist/check_release_pkg.py`; the assets published with
+  v1.1.18-Fork were built from 1.1.18 before this sync. The inventories are unchanged —
+  45 files on Windows, 137 on Linux, the same names as 1.1.18 — so the same 5 and 3
+  contents change. The 1.1.19 `grub.cfg` calls `vt_timeout_lock` / `vt_theme_lock` /
+  `terminal_lock` / `lockfont`, so the loaders must be built from the matching 1.1.19
+  sources: that is what these packages ship.
 
 ## Documentation
 
 | Document | What it covers |
 |---|---|
 | [docs/BUILD-PACKAGES.md](docs/BUILD-PACKAGES.md) | Building and publishing the binary packages, the three package checks |
-| [docs/UPSTREAM-FEATURES.md](docs/UPSTREAM-FEATURES.md) | Upstream Ventoy 1.1.18: feature list, tested OS, plugins, Secure Boot, official docs |
+| [docs/UPSTREAM-FEATURES.md](docs/UPSTREAM-FEATURES.md) | Upstream Ventoy 1.1.19: feature list, tested OS, plugins, Secure Boot, official docs |
 | [RELEASE_NOTES.md](RELEASE_NOTES.md) | Release mechanics: tag, `MOVE_TAG=1`, preflight, test bench |
 | [dist/ventoy-sort-build/PROCEDURE-SECURE-BOOT.md](dist/ventoy-sort-build/PROCEDURE-SECURE-BOOT.md) | Secure Boot MOK enrollment |
 | [PERF_FINDINGS.md](PERF_FINDINGS.md) | Performance measurements |
@@ -136,10 +137,10 @@ harness from the extraction. Set `SKIP_SWEEP=1` to skip the sweep.
 ## Upstream Ventoy
 
 The fork changes the boot-menu sort and the Linux GUI layout. Everything else is upstream
-Ventoy 1.1.18, unchanged: the full feature list, the tested-OS tables, the plugins, Secure
+Ventoy 1.1.19, unchanged: the full feature list, the tested-OS tables, the plugins, Secure
 Boot and the official documentation index are all kept in
 [docs/UPSTREAM-FEATURES.md](docs/UPSTREAM-FEATURES.md), together with what upstream
-v1.1.18 added.
+v1.1.19 added.
 
 Upstream site: <https://www.ventoy.net> · [FAQ](https://www.ventoy.net/en/faq.html)
 · [Forum](https://forums.ventoy.net)
