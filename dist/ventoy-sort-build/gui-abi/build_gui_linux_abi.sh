@@ -21,7 +21,7 @@
 #  (unshare -Urmp --fork --map-root-user).
 #
 #  Usage :
-#      dist/ventoy-sort-build/gui-abi/build_gui_linux_abi.sh [options]
+#      bash dist/ventoy-sort-build/gui-abi/build_gui_linux_abi.sh [options]
 #
 #  Options :
 #      --out PATH        binaire produit (défaut : gui-abi/Ventoy2Disk.qt5)
@@ -92,7 +92,7 @@ if [ -f "$ROOTFS" ] && [ "$(sha256sum "$ROOTFS" | cut -d' ' -f1)" = "$ROOTFS_SHA
     say "rootfs en cache, digeste vérifié (${ROOTFS_SHA256:0:16}…)"
 else
     say "rootfs absent ou non conforme — téléchargement de $ROOTFS_IMAGE"
-    "$HERE/fetch_centos7_rootfs.sh" "$ROOTFS" || die "téléchargement du rootfs impossible"
+    bash "$HERE/fetch_centos7_rootfs.sh" "$ROOTFS" || die "téléchargement du rootfs impossible"
 fi
 [ "$(sha256sum "$ROOTFS" | cut -d' ' -f1)" = "$ROOTFS_SHA256" ] \
     || die "rootfs non conforme à l'épingle $ROOTFS_SHA256"

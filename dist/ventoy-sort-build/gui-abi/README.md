@@ -14,7 +14,7 @@ max `GLIBC_2.14`, mêmes `NEEDED` que l'officiel.
 ## Commande
 
 ```sh
-dist/ventoy-sort-build/gui-abi/build_gui_linux_abi.sh
+bash dist/ventoy-sort-build/gui-abi/build_gui_linux_abi.sh
 ```
 
 Elle produit `gui-abi/Ventoy2Disk.qt5` (ignoré par git) après avoir vérifié

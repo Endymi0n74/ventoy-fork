@@ -113,7 +113,7 @@ distinctes et restent celles de l'officiel, comme la GUI Windows.
 Chaîne de build et cache :
 
 ```sh
-dist/ventoy-sort-build/gui-abi/build_gui_linux_abi.sh   # la chaîne seule
+bash dist/ventoy-sort-build/gui-abi/build_gui_linux_abi.sh   # la chaîne seule
 bash dist/ventoy-sort-build/build_ventoy_sort_linux.sh  # paquet complet (GUI incluse)
 ```
 

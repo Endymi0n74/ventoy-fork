@@ -856,7 +856,7 @@ step_rebuild_gui() {
     local driver=$B/gui-abi/build_gui_linux_abi.sh
     local built=$B/gui-abi/Ventoy2Disk.qt5
     local checker=$B/gui-abi/check_gui_abi.py
-    [ -x "$driver" ] || die "chaîne GUI absente : $driver"
+    [ -f "$driver" ] || die "chaîne GUI absente : $driver"
     [ -f "$checker" ] || die "contrôleur ABI absent : $checker"
 
     # ABI de référence = celle du binaire officiel livré dans BASE_LINUX.
@@ -868,7 +868,7 @@ step_rebuild_gui() {
     [ -n "$base_glibc" ] || die "impossible de déterminer l'ABI glibc de la baseline"
 
     log "GUI : reconstruction dans le chroot CentOS 7 épinglé (ABI cible GLIBC_$base_glibc)"
-    OUT="$built" "$driver" --target-glibc "$base_glibc" || die "échec de la reconstruction de la GUI"
+    OUT="$built" bash "$driver" --target-glibc "$base_glibc" || die "échec de la reconstruction de la GUI"
 
     python3 "$checker" "$built" \
         --target-glibc "$base_glibc" \

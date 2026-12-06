@@ -340,10 +340,10 @@ Préflight (outils, cross arm64, sbsigntool, clé MOK, shim de temps figé, tél
 
 ### La GUI Linux dans le paquet
 
-Par défaut (`GUI_REBUILD=1`), le paquet remplace `tool/x86_64/Ventoy2Disk.qt5` par le binaire reconstruit depuis `LinuxGUI/` du dépôt — correctif du fork compris — et le reste du runtime reste celui de l’archive officielle. La reconstruction ne dépend pas de la toolchain de l’hôte : `dist/ventoy-sort-build/gui-abi/build_gui_linux_abi.sh` compile dans un chroot de la couche Docker `library/centos:7` épinglée par digest (gcc 4.8.5, Qt 5.9.7, dépôt `vault.centos.org/7.9.2009`), lancé en user namespace non privilégié — ni démon Docker, ni root. Avant substitution, le script vérifie l’ABI contre le binaire officiel : `GLIBC` max 2.14, `NEEDED` identiques, symboles du correctif présents, démarrage offscreen de 10 s. Deux exécutions complètes produisent le même sha256. Le paquet comporte aussi des GUI i386, aarch64 et mips64el ; elles ne sont jamais remplacées par le binaire x86_64.
+Par défaut (`GUI_REBUILD=1`), le paquet remplace `tool/x86_64/Ventoy2Disk.qt5` par le binaire reconstruit depuis `LinuxGUI/` du dépôt — correctif du fork compris — et le reste du runtime reste celui de l’archive officielle. La reconstruction ne dépend pas de la toolchain de l’hôte : `bash dist/ventoy-sort-build/gui-abi/build_gui_linux_abi.sh` compile dans un chroot de la couche Docker `library/centos:7` épinglée par digest (gcc 4.8.5, Qt 5.9.7, dépôt `vault.centos.org/7.9.2009`), lancé en user namespace non privilégié — ni démon Docker, ni root. Avant substitution, le script vérifie l’ABI contre le binaire officiel : `GLIBC` max 2.14, `NEEDED` identiques, symboles du correctif présents, démarrage offscreen de 10 s. Deux exécutions complètes produisent le même sha256. Le paquet comporte aussi des GUI i386, aarch64 et mips64el ; elles ne sont jamais remplacées par le binaire x86_64.
 
 ```bash
-dist/ventoy-sort-build/gui-abi/build_gui_linux_abi.sh   # la chaîne seule
+bash dist/ventoy-sort-build/gui-abi/build_gui_linux_abi.sh   # la chaîne seule
 bash dist/ventoy-sort-build/build_ventoy_sort_linux.sh  # paquet complet, GUI incluse
 GUI_REBUILD=0 bash dist/ventoy-sort-build/build_ventoy_sort_linux.sh   # GUI officielles
 ```
