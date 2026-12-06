@@ -18,18 +18,18 @@ fonctions de Ventoy vient de l'amont ; voir [Ventoy amont](#ventoy-amont).
 
 ## Dernière version stable
 
-**[v1.1.18-Fork](https://github.com/Endymi0n74/ventoy-fork/releases/tag/v1.1.18-Fork)**
-— publiée le 2026-10-09, tag annoté sur le commit `df404c9e`.
+**[v1.1.19-Fork](https://github.com/Endymi0n74/ventoy-fork/releases/tag/v1.1.19-Fork)**
+— publiée le 2026-12-06, tag annoté sur le commit `fd6effa`.
 
 | Type | Asset | Contenu |
 |---|---|---|
-| Archive source | [Ventoy-v1.1.18-Fork.zip](https://github.com/Endymi0n74/ventoy-fork/releases/download/v1.1.18-Fork/Ventoy-v1.1.18-Fork.zip) | Sources complètes, à compiler soi-même |
-| Archive source | [Ventoy-v1.1.18-Fork.tar.gz](https://github.com/Endymi0n74/ventoy-fork/releases/download/v1.1.18-Fork/Ventoy-v1.1.18-Fork.tar.gz) | Sources complètes, à compiler soi-même |
-| Paquet binaire (Windows) | [ventoy-1.1.18-Fork-windows.zip](https://github.com/Endymi0n74/ventoy-fork/releases/download/v1.1.18-Fork/ventoy-1.1.18-Fork-windows.zip) | Prêt à l'emploi ; 45 fichiers, 5 diffèrent de l'officiel 1.1.18 |
-| Paquet binaire (Linux) | [ventoy-1.1.18-Fork-linux.tar.gz](https://github.com/Endymi0n74/ventoy-fork/releases/download/v1.1.18-Fork/ventoy-1.1.18-Fork-linux.tar.gz) | Prêt à l'emploi ; 137 fichiers, 3 diffèrent de l'officiel 1.1.18 |
-| Sommes | [SHA256SUMS](https://github.com/Endymi0n74/ventoy-fork/releases/download/v1.1.18-Fork/SHA256SUMS) | Couvre les deux archives sources |
-| Sommes | [SHA256SUMS-Fork-windows.txt](https://github.com/Endymi0n74/ventoy-fork/releases/download/v1.1.18-Fork/SHA256SUMS-Fork-windows.txt) | Couvre le zip Windows + 10 artefacts de build |
-| Sommes | [SHA256SUMS-Fork-linux.txt](https://github.com/Endymi0n74/ventoy-fork/releases/download/v1.1.18-Fork/SHA256SUMS-Fork-linux.txt) | Couvre le tar.gz Linux + 8 artefacts de build |
+| Archive source | [Ventoy-v1.1.19-Fork.zip](https://github.com/Endymi0n74/ventoy-fork/releases/download/v1.1.19-Fork/Ventoy-v1.1.19-Fork.zip) | Sources complètes, à compiler soi-même |
+| Archive source | [Ventoy-v1.1.19-Fork.tar.gz](https://github.com/Endymi0n74/ventoy-fork/releases/download/v1.1.19-Fork/Ventoy-v1.1.19-Fork.tar.gz) | Sources complètes, à compiler soi-même |
+| Paquet binaire (Windows) | [ventoy-1.1.19-Fork-windows.zip](https://github.com/Endymi0n74/ventoy-fork/releases/download/v1.1.19-Fork/ventoy-1.1.19-Fork-windows.zip) | Prêt à l'emploi ; 45 fichiers, 5 diffèrent de l'officiel 1.1.19 |
+| Paquet binaire (Linux) | [ventoy-1.1.19-Fork-linux.tar.gz](https://github.com/Endymi0n74/ventoy-fork/releases/download/v1.1.19-Fork/ventoy-1.1.19-Fork-linux.tar.gz) | Prêt à l'emploi ; 137 fichiers, 4 diffèrent de l'officiel 1.1.19, GUI x86_64 reconstruite |
+| Sommes | [SHA256SUMS](https://github.com/Endymi0n74/ventoy-fork/releases/download/v1.1.19-Fork/SHA256SUMS) | Couvre les deux archives sources |
+| Sommes | [SHA256SUMS-Fork-windows.txt](https://github.com/Endymi0n74/ventoy-fork/releases/download/v1.1.19-Fork/SHA256SUMS-Fork-windows.txt) | Couvre le zip Windows + 10 artefacts de build |
+| Sommes | [SHA256SUMS-Fork-linux.txt](https://github.com/Endymi0n74/ventoy-fork/releases/download/v1.1.19-Fork/SHA256SUMS-Fork-linux.txt) | Couvre le tar.gz Linux + 8 artefacts de build |
 
 Les deux premiers sont des **archives sources**, pas des builds installables. Les deux
 paquets binaires sont à copier sur une clé USB.
@@ -39,16 +39,16 @@ paquets binaires sont à copier sur une clé USB.
 Empreinte SHA-256 complète des quatre fichiers téléchargeables, à confronter à ce que
 donne `sha256sum` (ou `Get-FileHash`) :
 
-- `Ventoy-v1.1.18-Fork.zip` — `18cef2d6c23c9a35abc80fe23837aaf41a6e0859159d23f62bd1456de314ebeb`
-- `Ventoy-v1.1.18-Fork.tar.gz` — `7290719022cf69ae4d1876f216ac9a8cf12ec95d50894f5d1fbd78ae8d7be534`
-- `ventoy-1.1.18-Fork-windows.zip` — `fccaf0b17c7de74d21c8c6f3a5527ad136baa203451d5d7dba72a01ef0933a4c`
-- `ventoy-1.1.18-Fork-linux.tar.gz` — `474ace026a53300ac627da9a1458ced94d6f04a4fdc0106f4839b3b6a3b6ce60`
+- `Ventoy-v1.1.19-Fork.zip` — `86f8385dd0d6d4f42276c1db5576b6193d54b4a0c4011173a7c84808aec1ec55`
+- `Ventoy-v1.1.19-Fork.tar.gz` — `e35734684d19048e6c30a02cdc604608b0386e982d78a3819114e1468dab7d70`
+- `ventoy-1.1.19-Fork-windows.zip` — `85ba30c2b7934e6e3abc0c655bcbee3b9b9b43103ae4d0dc149f9fb9ec0effbd`
+- `ventoy-1.1.19-Fork-linux.tar.gz` — `92febf0deed868fe20dbb6e5accd69d6b3852fc43dc6ab670814130c4ecaa38a`
 
 ## Installation
 
 1. Télécharger le paquet de sa plateforme et vérifier son SHA-256.
-2. Sous Windows, extraire `ventoy-1.1.18-Fork-windows.zip` ; sous Linux, extraire
-   `ventoy-1.1.18-Fork-linux.tar.gz`.
+2. Sous Windows, extraire `ventoy-1.1.19-Fork-windows.zip` ; sous Linux, extraire
+   `ventoy-1.1.19-Fork-linux.tar.gz`.
 3. Écrire le dossier obtenu sur une clé USB, idéalement en **GPT** avec une partition
    **exFAT**.
 4. Démarrer dessus et choisir une image dans le menu.

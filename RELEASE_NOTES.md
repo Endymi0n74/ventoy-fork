@@ -141,15 +141,22 @@ Le rootfs et les paquets CentOS sont mis en cache dans
 
 ## Assets
 
-| asset | contenu |
-|---|---|
-| `Ventoy-v1.1.19-Fork.zip` | arbre source complet, tag `v1.1.19-Fork` |
-| `Ventoy-v1.1.19-Fork.tar.gz` | arbre source complet, tag `v1.1.19-Fork` |
-| `ventoy-1.1.19-Fork-windows.zip` | paquet binaire Windows, 45 fichiers, 5 contenus modifiés |
-| `ventoy-1.1.19-Fork-linux.tar.gz` | paquet binaire Linux, 137 fichiers, 4 contenus modifiés (dont la GUI x86_64) |
-| `SHA256SUMS` | sommes des deux archives sources |
-| `SHA256SUMS-Fork-windows.txt` | sommes du zip Windows et de ses artefacts de build |
-| `SHA256SUMS-Fork-linux.txt` | sommes du tar.gz Linux et de ses artefacts de build |
+| asset | taille | sha256 |
+|---|---|---|
+| `Ventoy-v1.1.19-Fork.zip` | 69 263 479 o | `86f8385dd0d6d4f42276c1db5576b6193d54b4a0c4011173a7c84808aec1ec55` |
+| `Ventoy-v1.1.19-Fork.tar.gz` | 68 093 483 o | `e35734684d19048e6c30a02cdc604608b0386e982d78a3819114e1468dab7d70` |
+| `ventoy-1.1.19-Fork-windows.zip` | 17 248 543 o | `85ba30c2b7934e6e3abc0c655bcbee3b9b9b43103ae4d0dc149f9fb9ec0effbd` |
+| `ventoy-1.1.19-Fork-linux.tar.gz` | 20 879 227 o | `92febf0deed868fe20dbb6e5accd69d6b3852fc43dc6ab670814130c4ecaa38a` |
+| `SHA256SUMS` | 183 o | `15e8b9bc843aafc404ba2c2de225bb0af344efea4838b5eb8a3d78c988e13136` |
+| `SHA256SUMS-Fork-windows.txt` | 1 070 o | `87a231cc9fe12c6d79850fa278c7d99e3f21519e97ebddd26a57d84c6ce49b77` |
+| `SHA256SUMS-Fork-linux.txt` | 868 o | `908d2a1a2427a7b33ee4b86c1f9ef3a87b519ecd3613646cb534cbffb544f358` |
+
+Le paquet Linux contient bien le binaire GUI reconstruit :
+`tool/x86_64/Ventoy2Disk.qt5` a le sha256
+`cbc5fdd475bd1cdf518aa3a102e2dd5a00def692d1a95cf6f63bbd7de10271f1`, pour un
+maximum `GLIBC_2.14` et les mêmes `NEEDED` que l'officiel — identique aux deux
+exécutions de la chaîne locale. `dist/check_release_pkg.py` y voit 137 fichiers
+et exactement quatre contenus modifiés.
 
 Les deux premiers sont des **archives sources**, à compiler soi-même. Les deux
 paquets binaires sont prêts à copier sur une clé USB ; les deux workflows
